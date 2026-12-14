@@ -139,7 +139,7 @@ func main() {
 				monsterRot := monsterInitialRot + rl.Vector2LineAngle(monster.Position, pathToPlayer[1])
 				monsterModel.Transform = rl.MatrixRotateY(monsterRot)
 				// Moving to direction
-				monster.Position = monster.Position.MoveTowards(pathToPlayer[1], 0.1)
+				monster.Position = monster.Position.MoveTowards(pathToPlayer[1], 0.05)
 				monsterPos = rl.Vector3{X: monster.Position.X, Y: monsterPos.Y, Z: monster.Position.Y}
 				// Running
 				monsterAnimIndex = 6 // Running

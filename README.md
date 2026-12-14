@@ -9,7 +9,7 @@
 - Run:
 
 ```bash
-go run main.go
+go run .
 ```
 
 ## Play
