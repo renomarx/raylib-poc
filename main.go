@@ -53,7 +53,15 @@ func main() {
 
 	rl.DisableCursor() // Locking the cursor to enable camera control with mouse
 
-	playerModel := rl.LoadModel("robot.glb")
+	playerModel := rl.LoadModel("art/characters/character-medium.glb")
+	playerTexture := rl.LoadTexture("art/characters/skins/adventurer.png")
+	// playerModel.Materials.GetMap(rl.MapDiffuse).Texture = playerTexture // Set map diffuse texture
+	// materials := unsafe.Slice(playerModel.Materials, playerModel.MaterialCount)
+	// for i := range materials {
+	// 	rl.SetMaterialTexture(&materials[i], rl.MapDiffuse, playerTexture)
+	// }
+	playerModel.GetMaterials()[1].GetMap(rl.MapDiffuse).Texture = playerTexture // Set map diffuse texture on index 1 of materials (specific to Kenney assets)
+
 	playerInitialRot := float32(rl.Deg2rad * 90)
 
 	monsterModel := rl.LoadModel("robot.glb")
@@ -65,10 +73,20 @@ func main() {
 	}
 	monsterInitialRot := float32(rl.Deg2rad * 90)
 
-	playerAnimIndex := 0
 	playerAnimCurrentFrame := 0
 
+	playerRunAnim := rl.LoadModelAnimations("art/characters/animations/run.glb")
+	playerPunchAnim := rl.LoadModelAnimations("art/characters/animations/punch.glb")
+	playerIdleAnim := rl.LoadModelAnimations("art/characters/animations/idle.glb")
+
 	robotAnims := rl.LoadModelAnimations("robot.glb")
+	// 0: running
+	// 1: die
+	// 2: idle
+	// 3:
+	// 4:
+	// 5: punching
+	// 6: dancing
 
 	monsterAnimIndex := 0 // Dancing
 	monsterAnimCurrentFrame := 0
@@ -166,16 +184,16 @@ func main() {
 			}
 		}
 
+		// Animations
+		playerAnimPlaying := playerIdleAnim[1] // With kenney assets, animations run on index 1
 		switch {
-		case rl.IsKeyDown(rl.KeyW):
-			playerAnimIndex = 6 // Index of animation: Running
+		case rl.IsKeyDown(rl.KeyW), rl.IsKeyDown(rl.KeyS), rl.IsKeyDown(rl.KeyA), rl.IsKeyDown(rl.KeyD):
+			playerAnimPlaying = playerRunAnim[1]
 		case rl.IsKeyDown(rl.KeyR):
-			playerAnimIndex = 5 // Index of animation: Punch
+			playerAnimPlaying = playerPunchAnim[1]
 		default:
-			playerAnimIndex = 2 // Index of animation: Idle
+			playerAnimPlaying = playerIdleAnim[1]
 		}
-
-		playerAnimPlaying := robotAnims[playerAnimIndex]
 		playerAnimCurrentFrame = (playerAnimCurrentFrame + 1) % int(playerAnimPlaying.KeyframeCount)
 		rl.UpdateModelAnimation(playerModel, playerAnimPlaying, float32(playerAnimCurrentFrame))
 
@@ -196,7 +214,7 @@ func main() {
 		rl.BeginMode3D(camera)
 		rl.DrawModel(model, mapPosition, 1.0, rl.White) // Draw maze map
 
-		rl.DrawModel(playerModel, playerPos, 0.2, rl.White) // Draw robot player
+		rl.DrawModel(playerModel, playerPos, 0.2, rl.White) // Draw player with texture
 
 		rl.DrawModel(monsterModel, monsterPos, 0.2, rl.White) // Draw robot monster
 
@@ -214,10 +232,13 @@ func main() {
 
 	// De-Initialization
 	//--------------------------------------------------------------------------------------
-	rl.UnloadTexture(cubicmap) // Unload cubicmap texture
-	rl.UnloadTexture(texture)  // Unload map texture
-	rl.UnloadModel(model)      // Unload map model
-	rl.CloseWindow()           // Close window and OpenGL context
+	rl.UnloadTexture(cubicmap)      // Unload cubicmap texture
+	rl.UnloadTexture(texture)       // Unload map texture
+	rl.UnloadTexture(playerTexture) // Unload map texture
+	rl.UnloadModel(model)           // Unload map model
+	rl.UnloadModel(playerModel)     // Unload player model
+	rl.UnloadModel(monsterModel)    // Unload robot model
+	rl.CloseWindow()                // Close window and OpenGL context
 	//--------------------------------------------------------------------------------------
 }
 

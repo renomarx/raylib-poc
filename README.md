@@ -21,3 +21,26 @@ go run .
 - Press Esc to escape the game
 
 - Press "R" to punch
+
+## Cheatsheet
+
+- Inspect a glb file using [f3d](https://f3d.app/):
+
+  ```bash
+  f3d art/characters/animations/run.glb --animation-index=1 --verbose
+  ```
+
+## TODO
+
+- [ ] Jump
+- [ ] Monster punch
+- [ ] Player die & restart
+- [ ] User interface
+- [ ] Terrain procedural generation
+- [ ] Collisions framework
+- [ ] Inventory & grabbing consumables
+- [ ] Multiple monsters with random aparitions
+- [ ] Character progression
+- [ ] Save & load
+- [ ] Better camera
+- [ ] Azerty keyboard and joystick handling
