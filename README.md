@@ -32,6 +32,7 @@ go run .
 
 ## TODO
 
+- [ ] Refacto
 - [ ] Jump
 - [ ] Monster punch
 - [ ] Player die & restart

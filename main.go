@@ -1,15 +1,3 @@
-/*******************************************************************************************
-*
-*   raylib [models] example - first person maze
-*
-*   This example has been created using raylib-go v0.0.0-20220104071325-2f072dc2d259 (https://github.com/gen2brain/raylib-go)
-*   raylib-go is licensed under an unmodified zlib/libpng license (https://github.com/gen2brain/raylib-go/blob/master/LICENSE)
-*
-*   Original C version for Raylib 2.5 Copyright (c) 2019 Ramon Santamaria (@raysan5)
-*   Converted to Go by Michael Redman January 4, 2022
-*
-********************************************************************************************/
-
 package main
 
 import (
@@ -35,14 +23,14 @@ func main() {
 	camera.Fovy = 75.0
 	camera.Projection = rl.CameraPerspective
 
-	imMap := rl.LoadImage("cubicmap.png")      // Load cubicmap image (RAM)
-	cubicmap := rl.LoadTextureFromImage(imMap) // Convert image to texture to display (VRAM)
+	imMap := rl.LoadImage("art/terrain/cubicmap.png") // Load cubicmap image (RAM)
+	cubicmap := rl.LoadTextureFromImage(imMap)        // Convert image to texture to display (VRAM)
 	mesh := rl.GenMeshCubicmap(*imMap, rl.NewVector3(1.0, 3.0, 1.0))
 	model := rl.LoadModelFromMesh(mesh)
 
 	// NOTE: By default each cube is mapped to one part of texture atlas
-	texture := rl.LoadTexture("cubicmap_atlas.png")         // load map texture
-	model.Materials.GetMap(rl.MapDiffuse).Texture = texture // Set map diffuse texture
+	texture := rl.LoadTexture("art/terrain/cubicmap_atlas.png") // load map texture
+	model.Materials.GetMap(rl.MapDiffuse).Texture = texture     // Set map diffuse texture
 	// Get map image data to be used for collision detectio
 	mapPixels := rl.LoadImageColors(imMap)
 	rl.UnloadImage(imMap) // Unload image from RAM
@@ -55,7 +43,6 @@ func main() {
 
 	playerModel := rl.LoadModel("art/characters/character-medium.glb")
 	playerTexture := rl.LoadTexture("art/characters/skins/adventurer.png")
-	// playerModel.Materials.GetMap(rl.MapDiffuse).Texture = playerTexture // Set map diffuse texture
 	// materials := unsafe.Slice(playerModel.Materials, playerModel.MaterialCount)
 	// for i := range materials {
 	// 	rl.SetMaterialTexture(&materials[i], rl.MapDiffuse, playerTexture)
@@ -64,7 +51,7 @@ func main() {
 
 	playerInitialRot := float32(rl.Deg2rad * 90)
 
-	monsterModel := rl.LoadModel("robot.glb")
+	monsterModel := rl.LoadModel("art/monsters/robot.glb")
 	monsterPos := rl.NewVector3(-14, 0, -6)
 	monster := Monster{
 		cubicmap:    cubicmap,
@@ -78,8 +65,9 @@ func main() {
 	playerRunAnim := rl.LoadModelAnimations("art/characters/animations/run.glb")
 	playerPunchAnim := rl.LoadModelAnimations("art/characters/animations/punch.glb")
 	playerIdleAnim := rl.LoadModelAnimations("art/characters/animations/idle.glb")
+	playerJumpAnim := rl.LoadModelAnimations("art/characters/animations/jump.glb")
 
-	robotAnims := rl.LoadModelAnimations("robot.glb")
+	robotAnims := rl.LoadModelAnimations("art/monsters/robot.glb")
 	// 0: running
 	// 1: die
 	// 2: idle
@@ -191,6 +179,8 @@ func main() {
 			playerAnimPlaying = playerRunAnim[1]
 		case rl.IsKeyDown(rl.KeyR):
 			playerAnimPlaying = playerPunchAnim[1]
+		case rl.IsKeyDown(rl.KeySpace):
+			playerAnimPlaying = playerJumpAnim[1]
 		default:
 			playerAnimPlaying = playerIdleAnim[1]
 		}
@@ -238,7 +228,11 @@ func main() {
 	rl.UnloadModel(model)           // Unload map model
 	rl.UnloadModel(playerModel)     // Unload player model
 	rl.UnloadModel(monsterModel)    // Unload robot model
-	rl.CloseWindow()                // Close window and OpenGL context
+	rl.UnloadModelAnimations(playerRunAnim)
+	rl.UnloadModelAnimations(playerIdleAnim)
+	rl.UnloadModelAnimations(playerPunchAnim)
+	rl.UnloadModelAnimations(playerJumpAnim)
+	rl.CloseWindow() // Close window and OpenGL context
 	//--------------------------------------------------------------------------------------
 }
 
