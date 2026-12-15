@@ -32,6 +32,7 @@ go run .
 
 ## TODO
 
+- [X] Custom camera
 - [ ] Refacto
 - [ ] Jump
 - [ ] Monster punch
@@ -43,5 +44,4 @@ go run .
 - [ ] Multiple monsters with random aparitions
 - [ ] Character progression
 - [ ] Save & load
-- [ ] Better camera
 - [ ] Azerty keyboard and joystick handling

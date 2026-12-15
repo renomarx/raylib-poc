@@ -13,7 +13,7 @@ func main() {
 	var screenWidth int32 = 800
 	var screenHeight int32 = 450
 
-	rl.InitWindow(screenWidth, screenHeight, "Killing dancer stalker")
+	rl.InitWindow(screenWidth, screenHeight, "Killing dancing robots")
 
 	// Define the camera to look into our 3d world
 	camera := rl.Camera{}
@@ -91,7 +91,8 @@ func main() {
 
 		// TODO: use a custom camera mode; the ThirdPerson is good for a poc,
 		// but lacks customization (invert Y-axis as example)
-		rl.UpdateCamera(&camera, rl.CameraThirdPerson)
+		// rl.UpdateCamera(&camera, rl.CameraThirdPerson)
+		UpdateCustomThirdPerson(&camera)
 
 		playerPos := camera.Target
 		playerPos.Y = playerPos.Y - 0.5 // mid-size of the player
@@ -270,4 +271,48 @@ func (m *Monster) CanSee(pos rl.Vector2) bool {
 	}
 
 	return m.mapPixels[y*int(m.cubicmap.Width)+x].R != 255
+}
+
+func UpdateCustomThirdPerson(camera *rl.Camera3D) {
+	dt := rl.GetFrameTime()
+	moveSpeed := 10.0 * dt
+	rotSpeed := 0.003
+
+	// 1. Lock cursor for mouse look (call rl.DisableCursor() once at init)
+	mouseDelta := rl.GetMouseDelta()
+
+	// 2. Yaw & Pitch around the Target (Third-Person style)
+	// Yaw: horizontal mouse movement
+	rl.CameraYaw(camera, -mouseDelta.X*float32(rotSpeed), 1)
+
+	// Pitch: vertical mouse movement
+	// Use "+mouseDelta.Y" for INVERTED Y-axis (use "-mouseDelta.Y" for standard)
+	rl.CameraPitch(camera, -mouseDelta.Y*float32(rotSpeed), 1, 1, 0)
+
+	// 3. Free Movement (WASD + Space/LeftCtrl)
+	// Setting moveInWorldPlane to false would allow flying in the direction you look (CameraFree behavior)
+	if rl.IsKeyDown(rl.KeyW) {
+		rl.CameraMoveForward(camera, moveSpeed, 1)
+	}
+	if rl.IsKeyDown(rl.KeyS) {
+		rl.CameraMoveForward(camera, -moveSpeed, 1)
+	}
+	if rl.IsKeyDown(rl.KeyD) {
+		rl.CameraMoveRight(camera, moveSpeed, 1)
+	}
+	if rl.IsKeyDown(rl.KeyA) {
+		rl.CameraMoveRight(camera, -moveSpeed, 1)
+	}
+	if rl.IsKeyDown(rl.KeySpace) {
+		rl.CameraMoveUp(camera, moveSpeed)
+	}
+	if rl.IsKeyDown(rl.KeyLeftControl) {
+		rl.CameraMoveUp(camera, -moveSpeed)
+	}
+
+	// 4. Zoom (Mouse Wheel moves camera closer/farther from target)
+	wheel := rl.GetMouseWheelMove()
+	if wheel != 0 {
+		rl.CameraMoveToTarget(camera, -wheel*2.0)
+	}
 }
