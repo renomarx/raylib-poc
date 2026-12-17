@@ -5,6 +5,7 @@ import (
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/renomarx/raylib-poc/game"
 )
 
 func main() {
@@ -13,7 +14,10 @@ func main() {
 	var screenWidth int32 = 800
 	var screenHeight int32 = 450
 
+	// GLOBALS
 	rl.InitWindow(screenWidth, screenHeight, "Killing dancing robots")
+	rl.SetTargetFPS(60) // Set our game to run at 60 frames-per-second
+	rl.DisableCursor()  // Locking the cursor to enable camera control with mouse
 
 	// Define the camera to look into our 3d world
 	camera := rl.Camera{}
@@ -23,6 +27,7 @@ func main() {
 	camera.Fovy = 75.0
 	camera.Projection = rl.CameraPerspective
 
+	// MAP
 	imMap := rl.LoadImage("art/terrain/cubicmap.png") // Load cubicmap image (RAM)
 	cubicmap := rl.LoadTextureFromImage(imMap)        // Convert image to texture to display (VRAM)
 	mesh := rl.GenMeshCubicmap(*imMap, rl.NewVector3(1.0, 3.0, 1.0))
@@ -37,10 +42,10 @@ func main() {
 
 	mapPosition := rl.NewVector3(-16.0, 0.0, -8.0) // Set model position
 
-	rl.SetTargetFPS(60) // Set our game to run at 60 frames-per-second
+	// GAME
+	g := game.NewGame(&camera)
 
-	rl.DisableCursor() // Locking the cursor to enable camera control with mouse
-
+	// PLAYER
 	playerModel := rl.LoadModel("art/characters/character-medium.glb")
 	playerTexture := rl.LoadTexture("art/characters/skins/adventurer.png")
 	// materials := unsafe.Slice(playerModel.Materials, playerModel.MaterialCount)
@@ -48,8 +53,9 @@ func main() {
 	// 	rl.SetMaterialTexture(&materials[i], rl.MapDiffuse, playerTexture)
 	// }
 	playerModel.GetMaterials()[1].GetMap(rl.MapDiffuse).Texture = playerTexture // Set map diffuse texture on index 1 of materials (specific to Kenney assets)
-
 	playerInitialRot := float32(rl.Deg2rad * 90)
+	player := game.NewPlayer(camera.Target.X, camera.Target.Y, camera.Target.Z)
+	g.Player = player
 
 	monsterModel := rl.LoadModel("art/monsters/robot.glb")
 	monsterPos := rl.NewVector3(-14, 0, -6)
@@ -60,6 +66,7 @@ func main() {
 	}
 	monsterInitialRot := float32(rl.Deg2rad * 90)
 
+	// ANIMATIONS
 	playerAnimCurrentFrame := 0
 
 	playerRunAnim := rl.LoadModelAnimations("art/characters/animations/run.glb")
@@ -88,6 +95,8 @@ func main() {
 		//----------------------------------------------------------------------------------
 		oldCamPos := camera.Position  // Store old camera position
 		oldCamTarget := camera.Target // Store old camera target position
+
+		g.Update()
 
 		// TODO: use a custom camera mode; the ThirdPerson is good for a poc,
 		// but lacks customization (invert Y-axis as example)
@@ -166,7 +175,7 @@ func main() {
 		// Player <-> monster interactions
 		if math.Abs(float64(monsterPos.X-playerPos.X)) < playerRadius*2+monsterRadius && math.Abs(float64(monsterPos.Z-playerPos.Z)) < playerRadius*2+monsterRadius {
 			// if player is punching the monster, it dies (if not already dead)
-			if rl.IsKeyDown(rl.KeyR) && !monsterDead && isPointTargeted(camera, monsterPos) {
+			if player.Punching && !monsterDead && isPointTargeted(camera, monsterPos) {
 				monsterDead = true
 				monsterAnimCurrentFrame = 0
 				monsterAnimIndex = 1 // Die
@@ -176,14 +185,12 @@ func main() {
 		// Animations
 		playerAnimPlaying := playerIdleAnim[1] // With kenney assets, animations run on index 1
 		switch {
-		case rl.IsKeyDown(rl.KeyW), rl.IsKeyDown(rl.KeyS), rl.IsKeyDown(rl.KeyA), rl.IsKeyDown(rl.KeyD):
-			playerAnimPlaying = playerRunAnim[1]
-		case rl.IsKeyDown(rl.KeyR):
-			playerAnimPlaying = playerPunchAnim[1]
-		case rl.IsKeyDown(rl.KeySpace):
+		case player.Jumping: // must be before running in case of jumping and moving at the same time
 			playerAnimPlaying = playerJumpAnim[1]
-		default:
-			playerAnimPlaying = playerIdleAnim[1]
+		case player.Running:
+			playerAnimPlaying = playerRunAnim[1]
+		case player.Punching:
+			playerAnimPlaying = playerPunchAnim[1]
 		}
 		playerAnimCurrentFrame = (playerAnimCurrentFrame + 1) % int(playerAnimPlaying.KeyframeCount)
 		rl.UpdateModelAnimation(playerModel, playerAnimPlaying, float32(playerAnimCurrentFrame))
@@ -303,12 +310,12 @@ func UpdateCustomThirdPerson(camera *rl.Camera3D) {
 	if rl.IsKeyDown(rl.KeyA) {
 		rl.CameraMoveRight(camera, -moveSpeed, 1)
 	}
-	if rl.IsKeyDown(rl.KeySpace) {
-		rl.CameraMoveUp(camera, moveSpeed)
-	}
-	if rl.IsKeyDown(rl.KeyLeftControl) {
-		rl.CameraMoveUp(camera, -moveSpeed)
-	}
+	// if rl.IsKeyDown(rl.KeySpace) {
+	// 	rl.CameraMoveUp(camera, moveSpeed)
+	// }
+	// if rl.IsKeyDown(rl.KeyLeftControl) {
+	// 	rl.CameraMoveUp(camera, -moveSpeed)
+	// }
 
 	// 4. Zoom (Mouse Wheel moves camera closer/farther from target)
 	wheel := rl.GetMouseWheelMove()

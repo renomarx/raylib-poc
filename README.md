@@ -33,8 +33,8 @@ go run .
 ## TODO
 
 - [X] Custom camera
+- [X] Jump
 - [ ] Refacto
-- [ ] Jump
 - [ ] Monster punch
 - [ ] Player die & restart
 - [ ] User interface
