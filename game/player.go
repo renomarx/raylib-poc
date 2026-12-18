@@ -7,9 +7,10 @@ import (
 )
 
 const (
-	gravity      float32 = 25
-	jumpForce    float32 = 10
-	fixedDelta   float32 = 1.0 / 60.0
+	gravity   float32 = 25
+	jumpForce float32 = 10
+	// Should be used to decorrelate the renderer rate of the physical rate
+	// fixedDelta   float32 = 1.0 / 60.0
 	playerRadius float64 = 0.3
 )
 
@@ -18,13 +19,13 @@ type Player struct {
 	Pos          rl.Vector3
 	Rotation     float32
 	CellX, CellY int
+	game         *Game
 
 	// attributes
 	Dead         bool
 	Running      bool
 	Punching     bool
 	Jumping      bool
-	grounded     bool
 	jumpVelocity float32
 
 	// 3d objects
@@ -63,16 +64,16 @@ func (p *Player) Load() {
 	p.jumpAnim = rl.LoadModelAnimations("art/characters/animations/jump.glb")
 }
 
-func (p *Player) Update(g *Game, dt float32) {
-	p.move(g, dt)
-	p.run(g, dt)
-	p.punch(g, dt)
-	p.jump(g, dt)
+func (p *Player) Update(dt float32) {
+	p.move(dt)
+	p.run(dt)
+	p.punch(dt)
+	p.jump(dt)
 }
 
-func (p *Player) move(g *Game, dt float32) {
-	oldCamPos := g.Camera.Position  // Store old camera position
-	oldCamTarget := g.Camera.Target // Store old camera target position
+func (p *Player) move(dt float32) {
+	oldCamPos := p.game.camera.Position  // Store old camera position
+	oldCamTarget := p.game.camera.Target // Store old camera target position
 	rotSpeed := 0.003
 	moveSpeed := 10.0 * dt
 
@@ -81,85 +82,85 @@ func (p *Player) move(g *Game, dt float32) {
 
 	// 2. Yaw & Pitch around the Target (Third-Person style)
 	// Yaw: horizontal mouse movement
-	rl.CameraYaw(g.Camera, -mouseDelta.X*float32(rotSpeed), 1)
+	rl.CameraYaw(p.game.camera, -mouseDelta.X*float32(rotSpeed), 1)
 
 	// Pitch: vertical mouse movement
 	// Use "+mouseDelta.Y" for INVERTED Y-axis (use "-mouseDelta.Y" for standard)
-	rl.CameraPitch(g.Camera, -mouseDelta.Y*float32(rotSpeed), 1, 1, 0)
+	rl.CameraPitch(p.game.camera, -mouseDelta.Y*float32(rotSpeed), 1, 1, 0)
 
 	// 3. Moving
 	// Setting moveInWorldPlane to false would allow flying in the direction you look (CameraFree behavior)
 	if rl.IsKeyDown(rl.KeyW) {
 		// TODO: decorallate camera movements from the game logic,
 		// making it follow the player instead of the player following the camera
-		rl.CameraMoveForward(g.Camera, moveSpeed, 1)
+		rl.CameraMoveForward(p.game.camera, moveSpeed, 1)
 	}
 	if rl.IsKeyDown(rl.KeyS) {
-		rl.CameraMoveForward(g.Camera, -moveSpeed, 1)
+		rl.CameraMoveForward(p.game.camera, -moveSpeed, 1)
 	}
 	if rl.IsKeyDown(rl.KeyD) {
-		rl.CameraMoveRight(g.Camera, moveSpeed, 1)
+		rl.CameraMoveRight(p.game.camera, moveSpeed, 1)
 	}
 	if rl.IsKeyDown(rl.KeyA) {
-		rl.CameraMoveRight(g.Camera, -moveSpeed, 1)
+		rl.CameraMoveRight(p.game.camera, -moveSpeed, 1)
 	}
 
 	// 4. Zoom (Mouse Wheel moves camera closer/farther from target)
 	wheel := rl.GetMouseWheelMove()
 	if wheel != 0 {
-		rl.CameraMoveToTarget(g.Camera, -wheel*2.0)
+		rl.CameraMoveToTarget(p.game.camera, -wheel*2.0)
 	}
 
-	p.Pos = g.Camera.Target
+	p.Pos = p.game.camera.Target
 	p.Pos.Y = p.Pos.Y - 0.5 // mid-size of the player
 
 	// Calculating the 2d coords
 	playerPos2 := p.GetPos2()
 
 	// Player rotation
-	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: g.Camera.Position.X, Y: g.Camera.Position.Z}, playerPos2)
+	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.camera.Position.X, Y: p.game.camera.Position.Z}, playerPos2)
 	p.model.Transform = rl.MatrixRotateY(playerRot)
 
 	// Check player collision (we simplify to 2D collision detection)
-	p.CellX = (int)(playerPos2.X - g.Map.Position.X + 0.5)
-	p.CellY = (int)(playerPos2.Y - g.Map.Position.Z + 0.5)
+	p.CellX = (int)(playerPos2.X - p.game.mmap.Position.X + 0.5)
+	p.CellY = (int)(playerPos2.Y - p.game.mmap.Position.Z + 0.5)
 
 	// Out-of-limits security check
 	if p.CellX < 0 {
 		p.CellX = 0
-	} else if p.CellX >= int(g.Map.Cubicmap.Width) {
-		p.CellX = int(g.Map.Cubicmap.Width) - 1
+	} else if p.CellX >= int(p.game.mmap.Cubicmap.Width) {
+		p.CellX = int(p.game.mmap.Cubicmap.Width) - 1
 	}
 
 	if p.CellY < 0 {
 		p.CellY = 0
-	} else if p.CellY >= int(g.Map.Cubicmap.Height) {
-		p.CellY = int(g.Map.Cubicmap.Height) - 1
+	} else if p.CellY >= int(p.game.mmap.Cubicmap.Height) {
+		p.CellY = int(p.game.mmap.Cubicmap.Height) - 1
 	}
 
 	// Check map collisions using image data and player position
 	// (just check player surrounding cells for collision)
 	minYsurrounding := max(p.CellY-2, 0)
-	maxYsurrounding := min(p.CellY+2, int(g.Map.Cubicmap.Height))
+	maxYsurrounding := min(p.CellY+2, int(p.game.mmap.Cubicmap.Height))
 	minXsurrounding := max(p.CellX-2, 0)
-	maxXsurrounding := min(p.CellX+2, int(g.Map.Cubicmap.Width))
+	maxXsurrounding := min(p.CellX+2, int(p.game.mmap.Cubicmap.Width))
 	for y := minYsurrounding; y < maxYsurrounding; y++ {
 		for x := minXsurrounding; x < maxXsurrounding; x++ {
 			// Collision: white pixel, only check R channel
-			if g.Map.Pixels[y*int(g.Map.Cubicmap.Width)+x].R == 255 && (rl.CheckCollisionCircleRec(playerPos2, float32(playerRadius), rl.NewRectangle(float32(g.Map.Position.X-0.5+float32(x)), float32(g.Map.Position.Z-0.5+float32(y)), 1.0, 1.0))) {
+			if p.game.mmap.Pixels[y*int(p.game.mmap.Cubicmap.Width)+x].R == 255 && (rl.CheckCollisionCircleRec(playerPos2, float32(playerRadius), rl.NewRectangle(float32(p.game.mmap.Position.X-0.5+float32(x)), float32(p.game.mmap.Position.Z-0.5+float32(y)), 1.0, 1.0))) {
 				// Collision detected, reset camera position
-				g.Camera.Position = oldCamPos
-				g.Camera.Target = oldCamTarget
+				p.game.camera.Position = oldCamPos
+				p.game.camera.Target = oldCamTarget
 			}
 		}
 	}
 
-	for _, monster := range g.Monsters {
+	for _, monster := range p.game.monsters {
 		// Monsters collision detection
 		if math.Abs(float64(monster.Pos.X-p.Pos.X)) < playerRadius+monsterRadius && math.Abs(float64(monster.Pos.Z-p.Pos.Z)) < playerRadius+monsterRadius {
 			// Collision detected, reset camera position
-			g.Camera.Position = oldCamPos
-			g.Camera.Target = oldCamTarget
+			p.game.camera.Position = oldCamPos
+			p.game.camera.Target = oldCamTarget
 		}
 	}
 }
@@ -168,18 +169,17 @@ func (p *Player) GetPos2() rl.Vector2 {
 	return rl.NewVector2(p.Pos.X, p.Pos.Z)
 }
 
-func (p *Player) run(g *Game, dt float32) {
+func (p *Player) run(dt float32) {
 	p.Running = rl.IsKeyDown(rl.KeyW) || rl.IsKeyDown(rl.KeyS) || rl.IsKeyDown(rl.KeyA) || rl.IsKeyDown(rl.KeyD)
 }
 
-func (p *Player) punch(g *Game, dt float32) {
+func (p *Player) punch(dt float32) {
 	p.Punching = rl.IsKeyDown(rl.KeyR)
 }
 
-func (p *Player) jump(g *Game, dt float32) {
-	if rl.IsKeyPressed(rl.KeySpace) && p.grounded {
+func (p *Player) jump(dt float32) {
+	if rl.IsKeyPressed(rl.KeySpace) && !p.Jumping {
 		p.jumpVelocity = jumpForce
-		p.grounded = false
 		p.Jumping = true
 	}
 
@@ -187,18 +187,17 @@ func (p *Player) jump(g *Game, dt float32) {
 	p.Pos.Y += jumpDelta
 	p.jumpVelocity -= gravity * dt
 
-	rl.CameraMoveUp(g.Camera, jumpDelta)
+	rl.CameraMoveUp(p.game.camera, jumpDelta)
 
-	if p.Pos.Y <= 0.5 {
-		rl.CameraMoveUp(g.Camera, 0.5-p.Pos.Y)
-		p.Pos.Y = 0.5
+	if p.Pos.Y <= 0.0 {
+		rl.CameraMoveUp(p.game.camera, 0.0-p.Pos.Y)
+		p.Pos.Y = 0.0
 		p.jumpVelocity = 0.0
-		p.grounded = true
 		p.Jumping = false
 	}
 }
 
-func (p *Player) Draw(g *Game, dt float32) {
+func (p *Player) Draw(dt float32) {
 	// Animations
 	animPlaying := p.idleAnim
 	switch {
@@ -218,7 +217,7 @@ func (p *Player) Draw(g *Game, dt float32) {
 	rl.DrawModel(p.model, p.Pos, 0.2, rl.White)
 }
 
-func (p *Player) Unload(g *Game) {
+func (p *Player) Unload() {
 	rl.UnloadTexture(p.texture) // Unload map texture
 	rl.UnloadModel(p.model)     // Unload player model
 	rl.UnloadModelAnimations(p.runAnim)

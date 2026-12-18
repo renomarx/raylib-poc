@@ -12,9 +12,11 @@ const (
 
 type Monster struct {
 	Pos      rl.Vector3
-	rotation float32
-	Dead     bool
-	game     *Game // TODO: bad pattern, find another way ?
+	Rotation float32
+	game     *Game
+
+	// attributes
+	Dead bool
 
 	// 3d objects
 	model            rl.Model
@@ -26,7 +28,7 @@ type Monster struct {
 func NewMonster(pos rl.Vector3, rot float32) *Monster {
 	return &Monster{
 		Pos:      pos,
-		rotation: rot,
+		Rotation: rot,
 	}
 }
 
@@ -45,15 +47,15 @@ func (m *Monster) Load() {
 	m.animCurrentFrame = 0
 }
 
-func (m *Monster) Update(g *Game, dt float32) {
+func (m *Monster) Update(dt float32) {
 	// Monster IA
 	if !m.Dead {
 		pos2 := rl.Vector2{X: m.Pos.X, Y: m.Pos.Z}
-		pathToPlayer := astar(pos2, g.Player.GetPos2(), m)
+		pathToPlayer := astar(pos2, m.game.player.GetPos2(), m)
 		if len(pathToPlayer) > 1 {
 			// Rotating into wanted direction
-			m.rotation = m.rotation + rl.Vector2LineAngle(pos2, pathToPlayer[1])
-			m.model.Transform = rl.MatrixRotateY(m.rotation)
+			m.Rotation = m.Rotation + rl.Vector2LineAngle(pos2, pathToPlayer[1])
+			m.model.Transform = rl.MatrixRotateY(m.Rotation)
 			// Moving to direction
 			pos2 = pos2.MoveTowards(pathToPlayer[1], 0.05)
 			m.Pos = rl.Vector3{X: pos2.X, Y: m.Pos.Y, Z: pos2.Y}
@@ -65,9 +67,9 @@ func (m *Monster) Update(g *Game, dt float32) {
 	}
 
 	// Player <-> monster interactions
-	if math.Abs(float64(m.Pos.X-g.Player.Pos.X)) < playerRadius*2+monsterRadius && math.Abs(float64(m.Pos.Z-g.Player.Pos.Z)) < playerRadius*2+monsterRadius {
+	if math.Abs(float64(m.Pos.X-m.game.player.Pos.X)) < playerRadius*2+monsterRadius && math.Abs(float64(m.Pos.Z-m.game.player.Pos.Z)) < playerRadius*2+monsterRadius {
 		// if player is punching the monster, it dies (if not already dead)
-		if g.Player.Punching && !m.Dead && isPointTargeted(*g.Camera, m.Pos) {
+		if m.game.player.Punching && !m.Dead && isPointTargeted(*m.game.camera, m.Pos) {
 			m.Dead = true
 			m.animIndex = 1 // Die
 			m.animCurrentFrame = 0
@@ -76,19 +78,19 @@ func (m *Monster) Update(g *Game, dt float32) {
 }
 
 func (m *Monster) CanSee(pos rl.Vector2) bool {
-	x := (int)(pos.X - m.game.Map.Position.X + 0.5)
-	y := (int)(pos.Y - m.game.Map.Position.Z + 0.5)
+	x := (int)(pos.X - m.game.mmap.Position.X + 0.5)
+	y := (int)(pos.Y - m.game.mmap.Position.Z + 0.5)
 
 	// Out-of-limits security check
-	if x < 0 || x >= int(m.game.Map.Cubicmap.Width) {
+	if x < 0 || x >= int(m.game.mmap.Cubicmap.Width) {
 		return false
 	}
 
-	if y < 0 || y >= int(m.game.Map.Cubicmap.Height) {
+	if y < 0 || y >= int(m.game.mmap.Cubicmap.Height) {
 		return false
 	}
 
-	return m.game.Map.Pixels[y*int(m.game.Map.Cubicmap.Width)+x].R != 255
+	return m.game.mmap.Pixels[y*int(m.game.mmap.Cubicmap.Width)+x].R != 255
 }
 
 func isPointTargeted(camera rl.Camera, pos rl.Vector3) bool {
@@ -104,20 +106,21 @@ func isPointTargeted(camera rl.Camera, pos rl.Vector3) bool {
 	return angle+30 >= 180 || angle-30 <= -180 // Aligned +- 30°
 }
 
-func (m *Monster) Draw(g *Game, dt float32) {
+func (m *Monster) Draw(dt float32) {
 	// Animations
-	monsterAnimPlaying := m.anims[m.animIndex]
+	animPlaying := m.anims[m.animIndex]
 	switch {
 	case m.Dead:
-		m.animCurrentFrame = min(m.animCurrentFrame+1, int(monsterAnimPlaying.KeyframeCount)-1)
+		m.animCurrentFrame = min(m.animCurrentFrame+1, int(animPlaying.KeyframeCount)-1)
 	default:
-		m.animCurrentFrame = (m.animCurrentFrame + 1) % int(monsterAnimPlaying.KeyframeCount)
+		m.animCurrentFrame = (m.animCurrentFrame + 1) % int(animPlaying.KeyframeCount)
 	}
-	rl.UpdateModelAnimation(m.model, monsterAnimPlaying, float32(m.animCurrentFrame))
+	rl.UpdateModelAnimation(m.model, animPlaying, float32(m.animCurrentFrame))
 
+	// Drawing
 	rl.DrawModel(m.model, m.Pos, 0.2, rl.White) // Draw robot monster
 }
 
-func (m *Monster) Unload(g *Game) {
+func (m *Monster) Unload() {
 	rl.UnloadModel(m.model) // TODO: move outside
 }
