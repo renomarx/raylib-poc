@@ -11,9 +11,10 @@ const (
 )
 
 type Monster struct {
-	Pos      rl.Vector3
-	Rotation float32
-	game     *Game
+	Pos             rl.Vector3
+	Rotation        float32
+	initialRotation float32
+	game            *Game
 
 	// attributes
 	Dead bool
@@ -27,8 +28,9 @@ type Monster struct {
 
 func NewMonster(pos rl.Vector3, rot float32) *Monster {
 	return &Monster{
-		Pos:      pos,
-		Rotation: rot,
+		Pos:             pos,
+		Rotation:        rot,
+		initialRotation: rot,
 	}
 }
 
@@ -54,7 +56,7 @@ func (m *Monster) Update(dt float32) {
 		pathToPlayer := astar(pos2, m.game.player.GetPos2(), m)
 		if len(pathToPlayer) > 1 {
 			// Rotating into wanted direction
-			m.Rotation = m.Rotation + rl.Vector2LineAngle(pos2, pathToPlayer[1])
+			m.Rotation = m.initialRotation + rl.Vector2LineAngle(pos2, pathToPlayer[1])
 			m.model.Transform = rl.MatrixRotateY(m.Rotation)
 			// Moving to direction
 			pos2 = pos2.MoveTowards(pathToPlayer[1], 0.05)
