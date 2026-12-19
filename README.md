@@ -16,7 +16,7 @@ go run .
 
 - Use ZQSD to move (AZERTY keyboard)
 
-- Use directional arrows or mouse to move the camera
+- Use mouse to move the camera
 
 - Press Esc to escape the game
 
