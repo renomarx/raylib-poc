@@ -32,9 +32,13 @@ go run .
 
 ## TODO
 
-- [X] Custom camera
-- [X] Jump
-- [ ] Refacto
+- [x] Custom camera
+- [x] Jump
+- [ ] Refacto:
+  - [x] Separate objects in files
+  - [x] Separate game and graphics package
+  - [ ] Load assets outside game logic (for assets to be re-usable)
+  - [ ] Make interfaces for inputs and other raylib functions to be able to unit test
 - [ ] Monster punch
 - [ ] Player die & restart
 - [ ] User interface
