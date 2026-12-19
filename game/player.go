@@ -4,6 +4,7 @@ import (
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/renomarx/raylib-poc/game/assets"
 )
 
 const (
@@ -48,8 +49,8 @@ func NewPlayer(pos rl.Vector3) *Player {
 
 func (p *Player) Load() {
 	// Model
-	p.Model = rl.LoadModel("art/characters/character-medium.glb")
-	p.texture = rl.LoadTexture("art/characters/skins/adventurer.png")
+	p.Model = assets.LoadModel("art/characters/character-medium.glb")
+	p.texture = assets.LoadTexture("art/characters/skins/adventurer.png")
 	// materials := unsafe.Slice(playerModel.Materials, playerModel.MaterialCount)
 	// for i := range materials {
 	// 	rl.SetMaterialTexture(&materials[i], rl.MapDiffuse, playerTexture)
@@ -59,10 +60,10 @@ func (p *Player) Load() {
 
 	// animations
 	p.animCurrentFrame = 0
-	p.runAnim = rl.LoadModelAnimations("art/characters/animations/run.glb")
-	p.punchAnim = rl.LoadModelAnimations("art/characters/animations/punch.glb")
-	p.idleAnim = rl.LoadModelAnimations("art/characters/animations/idle.glb")
-	p.jumpAnim = rl.LoadModelAnimations("art/characters/animations/jump.glb")
+	p.runAnim = assets.LoadModelAnimations("art/characters/animations/run.glb")
+	p.punchAnim = assets.LoadModelAnimations("art/characters/animations/punch.glb")
+	p.idleAnim = assets.LoadModelAnimations("art/characters/animations/idle.glb")
+	p.jumpAnim = assets.LoadModelAnimations("art/characters/animations/jump.glb")
 }
 
 func (p *Player) Update(dt float32) {

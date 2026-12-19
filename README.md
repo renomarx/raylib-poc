@@ -37,7 +37,7 @@ go run .
 - [ ] Refacto:
   - [x] Separate objects in files
   - [x] Separate game and graphics package
-  - [ ] Load assets outside game logic (for assets to be re-usable)
+  - [x] Load assets outside game logic (for assets to be re-usable)
   - [ ] Make interfaces for inputs and other raylib functions to be able to unit test
 - [ ] Monster punch
 - [ ] Player die & restart

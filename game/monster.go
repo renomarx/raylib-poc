@@ -4,6 +4,7 @@ import (
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/renomarx/raylib-poc/game/assets"
 )
 
 type Monster struct {
@@ -34,9 +35,9 @@ func NewMonster(pos rl.Vector3, rot float32) *Monster {
 }
 
 func (m *Monster) Load() {
-	m.Model = rl.LoadModel("art/monsters/robot.glb") // TODO: move outside as multiple objects can share the same loaded model
+	m.Model = assets.LoadModel("art/monsters/robot.glb")
 	// ANIMATIONS
-	m.anims = rl.LoadModelAnimations("art/monsters/robot.glb")
+	m.anims = assets.LoadModelAnimations("art/monsters/robot.glb")
 	// 0: running
 	// 1: die
 	// 2: idle
@@ -126,5 +127,5 @@ func (m *Monster) updateAnimations(dt float32) {
 }
 
 func (m *Monster) Unload() {
-	rl.UnloadModel(m.Model) // TODO: move outside
+	rl.UnloadModel(m.Model)
 }
