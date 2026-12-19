@@ -6,14 +6,12 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-const (
-	monsterRadius float64 = 0.3
-)
-
 type Monster struct {
+	// world-related
 	Pos             rl.Vector3
 	Rotation        float32
 	initialRotation float32
+	Radius          float64
 	game            *Game
 
 	// attributes
@@ -31,6 +29,7 @@ func NewMonster(pos rl.Vector3, rot float32) *Monster {
 		Pos:             pos,
 		Rotation:        rot,
 		initialRotation: rot,
+		Radius:          0.3,
 	}
 }
 
@@ -75,7 +74,7 @@ func (m *Monster) ia(dt float32) {
 	}
 
 	// Player <-> monster interactions
-	if math.Abs(float64(m.Pos.X-m.game.player.Pos.X)) < playerRadius*2+monsterRadius && math.Abs(float64(m.Pos.Z-m.game.player.Pos.Z)) < playerRadius*2+monsterRadius {
+	if math.Abs(float64(m.Pos.X-m.game.player.Pos.X)) < m.game.player.Radius*2+m.Radius && math.Abs(float64(m.Pos.Z-m.game.player.Pos.Z)) < m.game.player.Radius*2+m.Radius {
 		// if player is punching the monster, it dies (if not already dead)
 		if m.game.player.Punching && !m.Dead && isPointTargeted(*m.game.camera, m.Pos) {
 			m.Dead = true

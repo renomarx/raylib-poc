@@ -11,13 +11,13 @@ const (
 	jumpForce float32 = 10
 	// Should be used to decorrelate the renderer rate of the physical rate
 	// fixedDelta   float32 = 1.0 / 60.0
-	playerRadius float64 = 0.3
 )
 
 type Player struct {
 	// world-related
 	Pos          rl.Vector3
 	Rotation     float32
+	Radius       float64
 	CellX, CellY int
 	game         *Game
 
@@ -41,7 +41,8 @@ type Player struct {
 
 func NewPlayer(pos rl.Vector3) *Player {
 	return &Player{
-		Pos: pos,
+		Pos:    pos,
+		Radius: 0.3,
 	}
 }
 
@@ -152,7 +153,7 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 	for y := minYsurrounding; y < maxYsurrounding; y++ {
 		for x := minXsurrounding; x < maxXsurrounding; x++ {
 			// Collision: white pixel, only check R channel
-			if p.game.mmap.Pixels[y*int(p.game.mmap.Cubicmap.Width)+x].R == 255 && (rl.CheckCollisionCircleRec(playerPos2, float32(playerRadius), rl.NewRectangle(float32(p.game.mmap.Position.X-0.5+float32(x)), float32(p.game.mmap.Position.Z-0.5+float32(y)), 1.0, 1.0))) {
+			if p.game.mmap.Pixels[y*int(p.game.mmap.Cubicmap.Width)+x].R == 255 && (rl.CheckCollisionCircleRec(playerPos2, float32(p.Radius), rl.NewRectangle(float32(p.game.mmap.Position.X-0.5+float32(x)), float32(p.game.mmap.Position.Z-0.5+float32(y)), 1.0, 1.0))) {
 				// Collision detected, reset camera position
 				p.game.camera.Position = oldCamPos
 				p.game.camera.Target = oldCamTarget
@@ -162,9 +163,9 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 
 	for _, monster := range p.game.monsters {
 		// Monsters collision detection
-		if math.Abs(float64(monster.Pos.X-p.Pos.X)) < playerRadius+monsterRadius &&
-			math.Abs(float64(monster.Pos.Z-p.Pos.Z)) < playerRadius+monsterRadius &&
-			math.Abs(float64(monster.Pos.Y-p.Pos.Y)) < playerRadius+monsterRadius {
+		if math.Abs(float64(monster.Pos.X-p.Pos.X)) < p.Radius+monster.Radius &&
+			math.Abs(float64(monster.Pos.Z-p.Pos.Z)) < p.Radius+monster.Radius &&
+			math.Abs(float64(monster.Pos.Y-p.Pos.Y)) < p.Radius+monster.Radius {
 			// Collision detected, reset camera position
 			p.game.camera.Position = oldCamPos
 			p.game.camera.Target = oldCamTarget
