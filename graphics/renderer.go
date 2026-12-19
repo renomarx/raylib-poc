@@ -5,10 +5,10 @@ import (
 	"github.com/renomarx/raylib-poc/game"
 )
 
-func Draw(g *game.Game) {
+func Draw(g *game.Game, camera rl.Camera) {
 	rl.BeginDrawing()
 	rl.ClearBackground(rl.RayWhite)
-	rl.BeginMode3D(*g.Camera)
+	rl.BeginMode3D(camera)
 
 	drawMap(g.GetMap())
 	drawPlayer(g.GetPlayer())

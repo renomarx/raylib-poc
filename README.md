@@ -38,7 +38,8 @@ go run .
   - [x] Separate objects in files
   - [x] Separate game and graphics package
   - [x] Load assets outside game logic (for assets to be re-usable)
-  - [ ] Make interfaces for inputs and other raylib functions to be able to unit test
+  - [x] Make interfaces for inputs and camera to be able to unit test
+  - [ ] Unit tests
 - [ ] Monster punch
 - [ ] Player die & restart
 - [ ] User interface

@@ -75,50 +75,50 @@ func (p *Player) Update(dt float32) {
 }
 
 func (p *Player) move(dt float32) {
-	oldCamPos := p.game.Camera.Position  // Store old camera position
-	oldCamTarget := p.game.Camera.Target // Store old camera target position
+	oldCamPos := p.game.Camera.GetPosition()  // Store old camera position
+	oldCamTarget := p.game.Camera.GetTarget() // Store old camera target position
 	rotSpeed := 0.003
 	moveSpeed := 10.0 * dt
 
 	// 1. Lock cursor for mouse look (call rl.DisableCursor() once at init)
-	mouseDelta := rl.GetMouseDelta()
+	mouseDelta := p.game.Input.GetMouseDelta()
 
 	// 2. Yaw & Pitch around the Target (Third-Person style)
 	// Yaw: horizontal mouse movement
-	rl.CameraYaw(p.game.Camera, -mouseDelta.X*float32(rotSpeed), 1)
+	p.game.Camera.Yaw(-mouseDelta.X*float32(rotSpeed), 1)
 
 	// Pitch: vertical mouse movement
 	// Use "+mouseDelta.Y" for INVERTED Y-axis (use "-mouseDelta.Y" for standard)
-	rl.CameraPitch(p.game.Camera, -mouseDelta.Y*float32(rotSpeed), 1, 1, 0)
+	p.game.Camera.Pitch(-mouseDelta.Y*float32(rotSpeed), 1, 1, 0)
 
 	// 3. Moving
 	// Setting moveInWorldPlane to false would allow flying in the direction you look (CameraFree behavior)
-	if rl.IsKeyDown(rl.KeyW) {
+	if p.game.Input.IsKeyDown(rl.KeyW) {
 		// TODO: decorallate camera movements from the game logic,
 		// making it follow the player instead of the player following the camera
-		rl.CameraMoveForward(p.game.Camera, moveSpeed, 1)
+		p.game.Camera.MoveForward(moveSpeed, 1)
 	}
-	if rl.IsKeyDown(rl.KeyS) {
-		rl.CameraMoveForward(p.game.Camera, -moveSpeed, 1)
+	if p.game.Input.IsKeyDown(rl.KeyS) {
+		p.game.Camera.MoveForward(-moveSpeed, 1)
 	}
-	if rl.IsKeyDown(rl.KeyD) {
-		rl.CameraMoveRight(p.game.Camera, moveSpeed, 1)
+	if p.game.Input.IsKeyDown(rl.KeyD) {
+		p.game.Camera.MoveRight(moveSpeed, 1)
 	}
-	if rl.IsKeyDown(rl.KeyA) {
-		rl.CameraMoveRight(p.game.Camera, -moveSpeed, 1)
+	if p.game.Input.IsKeyDown(rl.KeyA) {
+		p.game.Camera.MoveRight(-moveSpeed, 1)
 	}
 
 	// 4. Zoom (Mouse Wheel moves camera closer/farther from target)
 	wheel := rl.GetMouseWheelMove()
 	if wheel != 0 {
-		rl.CameraMoveToTarget(p.game.Camera, -wheel*2.0)
+		p.game.Camera.MoveToTarget(-wheel * 2.0)
 	}
 
-	p.Pos = p.game.Camera.Target
+	p.Pos = p.game.Camera.GetTarget()
 	p.Pos.Y = p.Pos.Y - 0.5 // mid-size of the player
 
 	// Player rotation
-	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.Position.X, Y: p.game.Camera.Position.Z}, p.GetPos2())
+	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.GetPosition().X, Y: p.game.Camera.GetPosition().Z}, p.GetPos2())
 	p.Model.Transform = rl.MatrixRotateY(playerRot)
 
 	p.checkCollisions(dt, oldCamPos, oldCamTarget)
@@ -156,8 +156,8 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 			// Collision: white pixel, only check R channel
 			if p.game.mmap.Pixels[y*int(p.game.mmap.Cubicmap.Width)+x].R == 255 && (rl.CheckCollisionCircleRec(playerPos2, float32(p.Radius), rl.NewRectangle(float32(p.game.mmap.Position.X-0.5+float32(x)), float32(p.game.mmap.Position.Z-0.5+float32(y)), 1.0, 1.0))) {
 				// Collision detected, reset camera position
-				p.game.Camera.Position = oldCamPos
-				p.game.Camera.Target = oldCamTarget
+				p.game.Camera.SetPosition(oldCamPos)
+				p.game.Camera.SetTarget(oldCamTarget)
 			}
 		}
 	}
@@ -168,8 +168,8 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 			math.Abs(float64(monster.Pos.Z-p.Pos.Z)) < p.Radius+monster.Radius &&
 			math.Abs(float64(monster.Pos.Y-p.Pos.Y)) < p.Radius+monster.Radius {
 			// Collision detected, reset camera position
-			p.game.Camera.Position = oldCamPos
-			p.game.Camera.Target = oldCamTarget
+			p.game.Camera.SetPosition(oldCamPos)
+			p.game.Camera.SetTarget(oldCamTarget)
 		}
 	}
 }
@@ -179,15 +179,15 @@ func (p *Player) GetPos2() rl.Vector2 {
 }
 
 func (p *Player) run(dt float32) {
-	p.Running = rl.IsKeyDown(rl.KeyW) || rl.IsKeyDown(rl.KeyS) || rl.IsKeyDown(rl.KeyA) || rl.IsKeyDown(rl.KeyD)
+	p.Running = p.game.Input.IsKeyDown(rl.KeyW) || p.game.Input.IsKeyDown(rl.KeyS) || p.game.Input.IsKeyDown(rl.KeyA) || p.game.Input.IsKeyDown(rl.KeyD)
 }
 
 func (p *Player) punch(dt float32) {
-	p.Punching = rl.IsKeyDown(rl.KeyR)
+	p.Punching = p.game.Input.IsKeyDown(rl.KeyR)
 }
 
 func (p *Player) jump(dt float32) {
-	if rl.IsKeyPressed(rl.KeySpace) && !p.Jumping {
+	if p.game.Input.IsKeyPressed(rl.KeySpace) && !p.Jumping {
 		p.jumpVelocity = jumpForce
 		p.Jumping = true
 	}
@@ -196,10 +196,10 @@ func (p *Player) jump(dt float32) {
 	p.Pos.Y += jumpDelta
 	p.jumpVelocity -= gravity * dt
 
-	rl.CameraMoveUp(p.game.Camera, jumpDelta)
+	p.game.Camera.MoveUp(jumpDelta)
 
 	if p.Pos.Y <= 0.0 {
-		rl.CameraMoveUp(p.game.Camera, 0.0-p.Pos.Y)
+		p.game.Camera.MoveUp(0.0 - p.Pos.Y)
 		p.Pos.Y = 0.0
 		p.jumpVelocity = 0.0
 		p.Jumping = false

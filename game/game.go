@@ -5,7 +5,8 @@ import (
 )
 
 type Game struct {
-	Camera *rl.Camera
+	Input  Input
+	Camera Camera
 
 	mmap     *Map
 	player   *Player
@@ -14,7 +15,8 @@ type Game struct {
 
 func NewGame(camera *rl.Camera) *Game {
 	return &Game{
-		Camera: camera,
+		Input:  RawInput{},
+		Camera: RawCamera{Camera: camera},
 	}
 }
 

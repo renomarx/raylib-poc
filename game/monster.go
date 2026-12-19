@@ -77,7 +77,7 @@ func (m *Monster) ia(dt float32) {
 	// Player <-> monster interactions
 	if math.Abs(float64(m.Pos.X-m.game.player.Pos.X)) < m.game.player.Radius*2+m.Radius && math.Abs(float64(m.Pos.Z-m.game.player.Pos.Z)) < m.game.player.Radius*2+m.Radius {
 		// if player is punching the monster, it dies (if not already dead)
-		if m.game.player.Punching && !m.Dead && isPointTargeted(*m.game.Camera, m.Pos) {
+		if m.game.player.Punching && !m.Dead && isPointTargeted(m.game.Camera, m.Pos) {
 			m.Dead = true
 			m.animIndex = 1 // Die
 			m.animCurrentFrame = 0
@@ -101,9 +101,9 @@ func (m *Monster) CanSee(pos rl.Vector2) bool {
 	return m.game.mmap.Pixels[y*int(m.game.mmap.Cubicmap.Width)+x].R != 255
 }
 
-func isPointTargeted(camera rl.Camera, pos rl.Vector3) bool {
-	camPos := rl.Vector2{X: camera.Position.X, Y: camera.Position.Z}
-	camTarget := rl.Vector2{X: camera.Target.X, Y: camera.Target.Z}
+func isPointTargeted(camera Camera, pos rl.Vector3) bool {
+	camPos := rl.Vector2{X: camera.GetPosition().X, Y: camera.GetPosition().Z}
+	camTarget := rl.Vector2{X: camera.GetTarget().X, Y: camera.GetTarget().Z}
 	pos2 := rl.Vector2{X: pos.X, Y: pos.Z}
 
 	// Calculate angle between two vectors, considering a common origin (camTarget)
