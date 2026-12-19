@@ -51,6 +51,12 @@ func (m *Monster) Load() {
 
 func (m *Monster) Update(dt float32) {
 	// Monster IA
+	m.ia(dt)
+	m.updateAnimations(dt)
+}
+
+func (m *Monster) ia(dt float32) {
+	// Monster IA
 	if !m.Dead {
 		pos2 := rl.Vector2{X: m.Pos.X, Y: m.Pos.Z}
 		pathToPlayer := astar(pos2, m.game.player.GetPos2(), m)
@@ -108,7 +114,7 @@ func isPointTargeted(camera rl.Camera, pos rl.Vector3) bool {
 	return angle+30 >= 180 || angle-30 <= -180 // Aligned +- 30°
 }
 
-func (m *Monster) Draw(dt float32) {
+func (m *Monster) updateAnimations(dt float32) {
 	// Animations
 	animPlaying := m.anims[m.animIndex]
 	switch {
@@ -118,7 +124,9 @@ func (m *Monster) Draw(dt float32) {
 		m.animCurrentFrame = (m.animCurrentFrame + 1) % int(animPlaying.KeyframeCount)
 	}
 	rl.UpdateModelAnimation(m.model, animPlaying, float32(m.animCurrentFrame))
+}
 
+func (m *Monster) Draw(dt float32) {
 	// Drawing
 	rl.DrawModel(m.model, m.Pos, 0.2, rl.White) // Draw robot monster
 }

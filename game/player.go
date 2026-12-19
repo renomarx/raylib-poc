@@ -69,6 +69,7 @@ func (p *Player) Update(dt float32) {
 	p.run(dt)
 	p.punch(dt)
 	p.jump(dt)
+	p.updateAnimations(dt)
 }
 
 func (p *Player) move(dt float32) {
@@ -114,12 +115,16 @@ func (p *Player) move(dt float32) {
 	p.Pos = p.game.camera.Target
 	p.Pos.Y = p.Pos.Y - 0.5 // mid-size of the player
 
+	// Player rotation
+	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.camera.Position.X, Y: p.game.camera.Position.Z}, p.GetPos2())
+	p.model.Transform = rl.MatrixRotateY(playerRot)
+
+	p.checkCollisions(dt, oldCamPos, oldCamTarget)
+}
+
+func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3) {
 	// Calculating the 2d coords
 	playerPos2 := p.GetPos2()
-
-	// Player rotation
-	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.camera.Position.X, Y: p.game.camera.Position.Z}, playerPos2)
-	p.model.Transform = rl.MatrixRotateY(playerRot)
 
 	// Check player collision (we simplify to 2D collision detection)
 	p.CellX = (int)(playerPos2.X - p.game.mmap.Position.X + 0.5)
@@ -157,7 +162,9 @@ func (p *Player) move(dt float32) {
 
 	for _, monster := range p.game.monsters {
 		// Monsters collision detection
-		if math.Abs(float64(monster.Pos.X-p.Pos.X)) < playerRadius+monsterRadius && math.Abs(float64(monster.Pos.Z-p.Pos.Z)) < playerRadius+monsterRadius {
+		if math.Abs(float64(monster.Pos.X-p.Pos.X)) < playerRadius+monsterRadius &&
+			math.Abs(float64(monster.Pos.Z-p.Pos.Z)) < playerRadius+monsterRadius &&
+			math.Abs(float64(monster.Pos.Y-p.Pos.Y)) < playerRadius+monsterRadius {
 			// Collision detected, reset camera position
 			p.game.camera.Position = oldCamPos
 			p.game.camera.Target = oldCamTarget
@@ -197,7 +204,7 @@ func (p *Player) jump(dt float32) {
 	}
 }
 
-func (p *Player) Draw(dt float32) {
+func (p *Player) updateAnimations(dt float32) {
 	// Animations
 	animPlaying := p.idleAnim
 	switch {
@@ -212,7 +219,9 @@ func (p *Player) Draw(dt float32) {
 	currentAnim := animPlaying[1]
 	p.animCurrentFrame = (p.animCurrentFrame + 1) % int(currentAnim.KeyframeCount)
 	rl.UpdateModelAnimation(p.model, currentAnim, float32(p.animCurrentFrame))
+}
 
+func (p *Player) Draw(dt float32) {
 	// Draw player with texture
 	rl.DrawModel(p.model, p.Pos, 0.2, rl.White)
 }
