@@ -3,6 +3,7 @@ package main
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game"
+	"github.com/renomarx/raylib-poc/graphics"
 )
 
 func main() {
@@ -59,7 +60,7 @@ func main() {
 		// Draw
 		//----------------------------------------------------------------------------------
 
-		g.Draw(dt)
+		graphics.Draw(g)
 
 		//----------------------------------------------------------------------------------
 	}

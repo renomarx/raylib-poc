@@ -18,7 +18,7 @@ type Monster struct {
 	Dead bool
 
 	// 3d objects
-	model            rl.Model
+	Model            rl.Model
 	anims            []rl.ModelAnimation
 	animIndex        int
 	animCurrentFrame int
@@ -34,7 +34,7 @@ func NewMonster(pos rl.Vector3, rot float32) *Monster {
 }
 
 func (m *Monster) Load() {
-	m.model = rl.LoadModel("art/monsters/robot.glb") // TODO: move outside as multiple objects can share the same loaded model
+	m.Model = rl.LoadModel("art/monsters/robot.glb") // TODO: move outside as multiple objects can share the same loaded model
 	// ANIMATIONS
 	m.anims = rl.LoadModelAnimations("art/monsters/robot.glb")
 	// 0: running
@@ -62,7 +62,7 @@ func (m *Monster) ia(dt float32) {
 		if len(pathToPlayer) > 1 {
 			// Rotating into wanted direction
 			m.Rotation = m.initialRotation + rl.Vector2LineAngle(pos2, pathToPlayer[1])
-			m.model.Transform = rl.MatrixRotateY(m.Rotation)
+			m.Model.Transform = rl.MatrixRotateY(m.Rotation)
 			// Moving to direction
 			pos2 = pos2.MoveTowards(pathToPlayer[1], 0.05)
 			m.Pos = rl.Vector3{X: pos2.X, Y: m.Pos.Y, Z: pos2.Y}
@@ -76,7 +76,7 @@ func (m *Monster) ia(dt float32) {
 	// Player <-> monster interactions
 	if math.Abs(float64(m.Pos.X-m.game.player.Pos.X)) < m.game.player.Radius*2+m.Radius && math.Abs(float64(m.Pos.Z-m.game.player.Pos.Z)) < m.game.player.Radius*2+m.Radius {
 		// if player is punching the monster, it dies (if not already dead)
-		if m.game.player.Punching && !m.Dead && isPointTargeted(*m.game.camera, m.Pos) {
+		if m.game.player.Punching && !m.Dead && isPointTargeted(*m.game.Camera, m.Pos) {
 			m.Dead = true
 			m.animIndex = 1 // Die
 			m.animCurrentFrame = 0
@@ -122,14 +122,9 @@ func (m *Monster) updateAnimations(dt float32) {
 	default:
 		m.animCurrentFrame = (m.animCurrentFrame + 1) % int(animPlaying.KeyframeCount)
 	}
-	rl.UpdateModelAnimation(m.model, animPlaying, float32(m.animCurrentFrame))
-}
-
-func (m *Monster) Draw(dt float32) {
-	// Drawing
-	rl.DrawModel(m.model, m.Pos, 0.2, rl.White) // Draw robot monster
+	rl.UpdateModelAnimation(m.Model, animPlaying, float32(m.animCurrentFrame))
 }
 
 func (m *Monster) Unload() {
-	rl.UnloadModel(m.model) // TODO: move outside
+	rl.UnloadModel(m.Model) // TODO: move outside
 }

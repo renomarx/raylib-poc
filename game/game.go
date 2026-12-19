@@ -5,17 +5,16 @@ import (
 )
 
 type Game struct {
-	Running  bool
+	Camera *rl.Camera
+
 	mmap     *Map
 	player   *Player
-	camera   *rl.Camera
 	monsters []*Monster
 }
 
 func NewGame(camera *rl.Camera) *Game {
 	return &Game{
-		Running: true,
-		camera:  camera,
+		Camera: camera,
 	}
 }
 
@@ -24,9 +23,17 @@ func (g *Game) SetPlayer(p *Player) {
 	g.player = p
 }
 
+func (g *Game) GetPlayer() *Player {
+	return g.player
+}
+
 func (g *Game) SetMap(m *Map) {
 	m.game = g
 	g.mmap = m
+}
+
+func (g *Game) GetMap() *Map {
+	return g.mmap
 }
 
 func (g *Game) AddMonster(m *Monster) {
@@ -43,24 +50,4 @@ func (g *Game) Update(dt float32) {
 	for _, monster := range g.monsters {
 		monster.Update(dt)
 	}
-}
-
-func (g *Game) Draw(dt float32) {
-	rl.BeginDrawing()
-	rl.ClearBackground(rl.RayWhite)
-	rl.BeginMode3D(*g.camera)
-
-	g.mmap.Draw(dt)
-	g.player.Draw(dt)
-	for _, monster := range g.monsters {
-		monster.Draw(dt)
-	}
-
-	rl.EndMode3D()
-
-	g.mmap.DrawMinimap(dt)
-
-	rl.DrawFPS(10, 10)
-
-	rl.EndDrawing()
 }

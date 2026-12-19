@@ -29,7 +29,7 @@ type Player struct {
 	jumpVelocity float32
 
 	// 3d objects
-	model   rl.Model
+	Model   rl.Model
 	texture rl.Texture2D
 	// animations
 	animCurrentFrame int
@@ -48,13 +48,13 @@ func NewPlayer(pos rl.Vector3) *Player {
 
 func (p *Player) Load() {
 	// Model
-	p.model = rl.LoadModel("art/characters/character-medium.glb")
+	p.Model = rl.LoadModel("art/characters/character-medium.glb")
 	p.texture = rl.LoadTexture("art/characters/skins/adventurer.png")
 	// materials := unsafe.Slice(playerModel.Materials, playerModel.MaterialCount)
 	// for i := range materials {
 	// 	rl.SetMaterialTexture(&materials[i], rl.MapDiffuse, playerTexture)
 	// }
-	p.model.GetMaterials()[1].GetMap(rl.MapDiffuse).Texture = p.texture // Set map diffuse texture on index 1 of materials (specific to Kenney assets)
+	p.Model.GetMaterials()[1].GetMap(rl.MapDiffuse).Texture = p.texture // Set map diffuse texture on index 1 of materials (specific to Kenney assets)
 	p.Rotation = float32(rl.Deg2rad * 90)
 
 	// animations
@@ -74,8 +74,8 @@ func (p *Player) Update(dt float32) {
 }
 
 func (p *Player) move(dt float32) {
-	oldCamPos := p.game.camera.Position  // Store old camera position
-	oldCamTarget := p.game.camera.Target // Store old camera target position
+	oldCamPos := p.game.Camera.Position  // Store old camera position
+	oldCamTarget := p.game.Camera.Target // Store old camera target position
 	rotSpeed := 0.003
 	moveSpeed := 10.0 * dt
 
@@ -84,41 +84,41 @@ func (p *Player) move(dt float32) {
 
 	// 2. Yaw & Pitch around the Target (Third-Person style)
 	// Yaw: horizontal mouse movement
-	rl.CameraYaw(p.game.camera, -mouseDelta.X*float32(rotSpeed), 1)
+	rl.CameraYaw(p.game.Camera, -mouseDelta.X*float32(rotSpeed), 1)
 
 	// Pitch: vertical mouse movement
 	// Use "+mouseDelta.Y" for INVERTED Y-axis (use "-mouseDelta.Y" for standard)
-	rl.CameraPitch(p.game.camera, -mouseDelta.Y*float32(rotSpeed), 1, 1, 0)
+	rl.CameraPitch(p.game.Camera, -mouseDelta.Y*float32(rotSpeed), 1, 1, 0)
 
 	// 3. Moving
 	// Setting moveInWorldPlane to false would allow flying in the direction you look (CameraFree behavior)
 	if rl.IsKeyDown(rl.KeyW) {
 		// TODO: decorallate camera movements from the game logic,
 		// making it follow the player instead of the player following the camera
-		rl.CameraMoveForward(p.game.camera, moveSpeed, 1)
+		rl.CameraMoveForward(p.game.Camera, moveSpeed, 1)
 	}
 	if rl.IsKeyDown(rl.KeyS) {
-		rl.CameraMoveForward(p.game.camera, -moveSpeed, 1)
+		rl.CameraMoveForward(p.game.Camera, -moveSpeed, 1)
 	}
 	if rl.IsKeyDown(rl.KeyD) {
-		rl.CameraMoveRight(p.game.camera, moveSpeed, 1)
+		rl.CameraMoveRight(p.game.Camera, moveSpeed, 1)
 	}
 	if rl.IsKeyDown(rl.KeyA) {
-		rl.CameraMoveRight(p.game.camera, -moveSpeed, 1)
+		rl.CameraMoveRight(p.game.Camera, -moveSpeed, 1)
 	}
 
 	// 4. Zoom (Mouse Wheel moves camera closer/farther from target)
 	wheel := rl.GetMouseWheelMove()
 	if wheel != 0 {
-		rl.CameraMoveToTarget(p.game.camera, -wheel*2.0)
+		rl.CameraMoveToTarget(p.game.Camera, -wheel*2.0)
 	}
 
-	p.Pos = p.game.camera.Target
+	p.Pos = p.game.Camera.Target
 	p.Pos.Y = p.Pos.Y - 0.5 // mid-size of the player
 
 	// Player rotation
-	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.camera.Position.X, Y: p.game.camera.Position.Z}, p.GetPos2())
-	p.model.Transform = rl.MatrixRotateY(playerRot)
+	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.Position.X, Y: p.game.Camera.Position.Z}, p.GetPos2())
+	p.Model.Transform = rl.MatrixRotateY(playerRot)
 
 	p.checkCollisions(dt, oldCamPos, oldCamTarget)
 }
@@ -155,8 +155,8 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 			// Collision: white pixel, only check R channel
 			if p.game.mmap.Pixels[y*int(p.game.mmap.Cubicmap.Width)+x].R == 255 && (rl.CheckCollisionCircleRec(playerPos2, float32(p.Radius), rl.NewRectangle(float32(p.game.mmap.Position.X-0.5+float32(x)), float32(p.game.mmap.Position.Z-0.5+float32(y)), 1.0, 1.0))) {
 				// Collision detected, reset camera position
-				p.game.camera.Position = oldCamPos
-				p.game.camera.Target = oldCamTarget
+				p.game.Camera.Position = oldCamPos
+				p.game.Camera.Target = oldCamTarget
 			}
 		}
 	}
@@ -167,8 +167,8 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 			math.Abs(float64(monster.Pos.Z-p.Pos.Z)) < p.Radius+monster.Radius &&
 			math.Abs(float64(monster.Pos.Y-p.Pos.Y)) < p.Radius+monster.Radius {
 			// Collision detected, reset camera position
-			p.game.camera.Position = oldCamPos
-			p.game.camera.Target = oldCamTarget
+			p.game.Camera.Position = oldCamPos
+			p.game.Camera.Target = oldCamTarget
 		}
 	}
 }
@@ -195,10 +195,10 @@ func (p *Player) jump(dt float32) {
 	p.Pos.Y += jumpDelta
 	p.jumpVelocity -= gravity * dt
 
-	rl.CameraMoveUp(p.game.camera, jumpDelta)
+	rl.CameraMoveUp(p.game.Camera, jumpDelta)
 
 	if p.Pos.Y <= 0.0 {
-		rl.CameraMoveUp(p.game.camera, 0.0-p.Pos.Y)
+		rl.CameraMoveUp(p.game.Camera, 0.0-p.Pos.Y)
 		p.Pos.Y = 0.0
 		p.jumpVelocity = 0.0
 		p.Jumping = false
@@ -219,17 +219,12 @@ func (p *Player) updateAnimations(dt float32) {
 	// With kenney assets, animations run on index 1
 	currentAnim := animPlaying[1]
 	p.animCurrentFrame = (p.animCurrentFrame + 1) % int(currentAnim.KeyframeCount)
-	rl.UpdateModelAnimation(p.model, currentAnim, float32(p.animCurrentFrame))
-}
-
-func (p *Player) Draw(dt float32) {
-	// Draw player with texture
-	rl.DrawModel(p.model, p.Pos, 0.2, rl.White)
+	rl.UpdateModelAnimation(p.Model, currentAnim, float32(p.animCurrentFrame))
 }
 
 func (p *Player) Unload() {
 	rl.UnloadTexture(p.texture) // Unload map texture
-	rl.UnloadModel(p.model)     // Unload player model
+	rl.UnloadModel(p.Model)     // Unload player model
 	rl.UnloadModelAnimations(p.runAnim)
 	rl.UnloadModelAnimations(p.idleAnim)
 	rl.UnloadModelAnimations(p.punchAnim)
