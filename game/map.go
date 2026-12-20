@@ -1,3 +1,4 @@
+//go:generate mockgen -source=./map.go -destination=./map_mock_test.go -package=game
 package game
 
 import (

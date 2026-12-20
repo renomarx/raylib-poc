@@ -7,7 +7,7 @@ package game
 import (
 	reflect "reflect"
 
-	raylib "github.com/gen2brain/raylib-go/raylib"
+	rl "github.com/gen2brain/raylib-go/raylib"
 	gomock "github.com/golang/mock/gomock"
 )
 
@@ -35,10 +35,10 @@ func (m *MockCamera) EXPECT() *MockCameraMockRecorder {
 }
 
 // GetPosition mocks base method.
-func (m *MockCamera) GetPosition() raylib.Vector3 {
+func (m *MockCamera) GetPosition() rl.Vector3 {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetPosition")
-	ret0, _ := ret[0].(raylib.Vector3)
+	ret0, _ := ret[0].(rl.Vector3)
 	return ret0
 }
 
@@ -49,10 +49,10 @@ func (mr *MockCameraMockRecorder) GetPosition() *gomock.Call {
 }
 
 // GetTarget mocks base method.
-func (m *MockCamera) GetTarget() raylib.Vector3 {
+func (m *MockCamera) GetTarget() rl.Vector3 {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetTarget")
-	ret0, _ := ret[0].(raylib.Vector3)
+	ret0, _ := ret[0].(rl.Vector3)
 	return ret0
 }
 
@@ -123,7 +123,7 @@ func (mr *MockCameraMockRecorder) Pitch(angle, lockView, rotateAroundTarget, rot
 }
 
 // SetPosition mocks base method.
-func (m *MockCamera) SetPosition(arg0 raylib.Vector3) {
+func (m *MockCamera) SetPosition(arg0 rl.Vector3) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "SetPosition", arg0)
 }
@@ -135,7 +135,7 @@ func (mr *MockCameraMockRecorder) SetPosition(arg0 interface{}) *gomock.Call {
 }
 
 // SetTarget mocks base method.
-func (m *MockCamera) SetTarget(arg0 raylib.Vector3) {
+func (m *MockCamera) SetTarget(arg0 rl.Vector3) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "SetTarget", arg0)
 }
