@@ -27,7 +27,7 @@ func main() {
 
 	// GAME
 	g := game.NewGame(&camera)
-	m := game.NewMap()
+	m := game.NewBasicMap()
 	m.Load()
 	g.SetMap(m)
 

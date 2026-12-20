@@ -16,11 +16,10 @@ const (
 
 type Player struct {
 	// world-related
-	Pos          rl.Vector3
-	Rotation     float32
-	Radius       float64
-	CellX, CellY int
-	game         *Game
+	Pos      rl.Vector3
+	Rotation float32
+	Radius   float64
+	game     *Game
 
 	// attributes
 	Dead         bool
@@ -122,48 +121,16 @@ func (p *Player) move(dt float32) {
 	p.Pos.Y = p.Pos.Y - 0.5 // mid-size of the player
 
 	// Player rotation
-	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.GetPosition().X, Y: p.game.Camera.GetPosition().Z}, p.GetPos2())
+	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.GetPosition().X, Y: p.game.Camera.GetPosition().Z}, p.GetPos2D())
 	p.Model.Transform = rl.MatrixRotateY(playerRot)
 
 	p.checkCollisions(dt, oldCamPos, oldCamTarget)
 }
 
 func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3) {
-	// Calculating the 2d coords
-	playerPos2 := p.GetPos2()
-
-	// Check player collision (we simplify to 2D collision detection)
-	p.CellX = (int)(playerPos2.X - p.game.mmap.Position.X + 0.5)
-	p.CellY = (int)(playerPos2.Y - p.game.mmap.Position.Z + 0.5)
-
-	// Out-of-limits security check
-	if p.CellX < 0 {
-		p.CellX = 0
-	} else if p.CellX >= int(p.game.mmap.Cubicmap.Width) {
-		p.CellX = int(p.game.mmap.Cubicmap.Width) - 1
-	}
-
-	if p.CellY < 0 {
-		p.CellY = 0
-	} else if p.CellY >= int(p.game.mmap.Cubicmap.Height) {
-		p.CellY = int(p.game.mmap.Cubicmap.Height) - 1
-	}
-
-	// Check map collisions using image data and player position
-	// (just check player surrounding cells for collision)
-	minYsurrounding := max(p.CellY-2, 0)
-	maxYsurrounding := min(p.CellY+2, int(p.game.mmap.Cubicmap.Height))
-	minXsurrounding := max(p.CellX-2, 0)
-	maxXsurrounding := min(p.CellX+2, int(p.game.mmap.Cubicmap.Width))
-	for y := minYsurrounding; y < maxYsurrounding; y++ {
-		for x := minXsurrounding; x < maxXsurrounding; x++ {
-			// Collision: white pixel, only check R channel
-			if p.game.mmap.Pixels[y*int(p.game.mmap.Cubicmap.Width)+x].R == 255 && (rl.CheckCollisionCircleRec(playerPos2, float32(p.Radius), rl.NewRectangle(float32(p.game.mmap.Position.X-0.5+float32(x)), float32(p.game.mmap.Position.Z-0.5+float32(y)), 1.0, 1.0))) {
-				// Collision detected, reset camera position
-				p.game.Camera.SetPosition(oldCamPos)
-				p.game.Camera.SetTarget(oldCamTarget)
-			}
-		}
+	if p.game.GetMap().CheckCollision(p) {
+		p.game.Camera.SetPosition(oldCamPos)
+		p.game.Camera.SetTarget(oldCamTarget)
 	}
 
 	for _, monster := range p.game.monsters {
@@ -178,7 +145,7 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 	}
 }
 
-func (p *Player) GetPos2() rl.Vector2 {
+func (p *Player) GetPos2D() rl.Vector2 {
 	return rl.NewVector2(p.Pos.X, p.Pos.Z)
 }
 

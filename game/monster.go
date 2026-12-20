@@ -58,15 +58,15 @@ func (m *Monster) Update(dt float32) {
 func (m *Monster) ia(dt float32) {
 	// Monster IA
 	if !m.Dead {
-		pos2 := rl.Vector2{X: m.Pos.X, Y: m.Pos.Z}
-		pathToPlayer := astar(pos2, m.game.player.GetPos2(), m)
+		pos2d := rl.Vector2{X: m.Pos.X, Y: m.Pos.Z}
+		pathToPlayer := astar(pos2d, m.game.player.GetPos2D(), m)
 		if len(pathToPlayer) > 1 {
 			// Rotating into wanted direction
-			m.Rotation = m.initialRotation + rl.Vector2LineAngle(pos2, pathToPlayer[1])
+			m.Rotation = m.initialRotation + rl.Vector2LineAngle(pos2d, pathToPlayer[1])
 			m.Model.Transform = rl.MatrixRotateY(m.Rotation)
 			// Moving to direction
-			pos2 = pos2.MoveTowards(pathToPlayer[1], 0.05)
-			m.Pos = rl.Vector3{X: pos2.X, Y: m.Pos.Y, Z: pos2.Y}
+			pos2d = pos2d.MoveTowards(pathToPlayer[1], 0.05)
+			m.Pos = rl.Vector3{X: pos2d.X, Y: m.Pos.Y, Z: pos2d.Y}
 			// Running
 			m.animIndex = 6 // Running
 		} else {
@@ -85,30 +85,18 @@ func (m *Monster) ia(dt float32) {
 	}
 }
 
-func (m *Monster) CanSee(pos rl.Vector2) bool {
-	x := (int)(pos.X - m.game.mmap.Position.X + 0.5)
-	y := (int)(pos.Y - m.game.mmap.Position.Z + 0.5)
-
-	// Out-of-limits security check
-	if x < 0 || x >= int(m.game.mmap.Cubicmap.Width) {
-		return false
-	}
-
-	if y < 0 || y >= int(m.game.mmap.Cubicmap.Height) {
-		return false
-	}
-
-	return m.game.mmap.Pixels[y*int(m.game.mmap.Cubicmap.Width)+x].R != 255
+func (m *Monster) CanSee(pos2d rl.Vector2) bool {
+	return m.game.GetMap().IsObstacle(pos2d)
 }
 
 func isPointTargeted(camera Camera, pos rl.Vector3) bool {
 	camPos := rl.Vector2{X: camera.GetPosition().X, Y: camera.GetPosition().Z}
 	camTarget := rl.Vector2{X: camera.GetTarget().X, Y: camera.GetTarget().Z}
-	pos2 := rl.Vector2{X: pos.X, Y: pos.Z}
+	pos2d := rl.Vector2{X: pos.X, Y: pos.Z}
 
 	// Calculate angle between two vectors, considering a common origin (camTarget)
 	v1Normal := rl.Vector2Normalize(rl.Vector2Subtract(camPos, camTarget))
-	v2Normal := rl.Vector2Normalize(rl.Vector2Subtract(pos2, camTarget))
+	v2Normal := rl.Vector2Normalize(rl.Vector2Subtract(pos2d, camTarget))
 	angle := rl.Vector2Angle(v1Normal, v2Normal) * rl.Rad2deg
 
 	return angle+30 >= 180 || angle-30 <= -180 // Aligned +- 30°

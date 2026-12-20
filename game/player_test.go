@@ -25,7 +25,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 		inputMock := InputMock{}
 
-		m := NewMap()
+		m := NewBasicMap()
 		game := NewGame(nil)
 		game.Input = &inputMock
 		game.Camera = cameraMock
@@ -50,7 +50,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputMock := InputMock{}
 		inputMock.KeysDown = append(inputMock.KeysDown, KeyForward)
 
-		m := NewMap()
+		m := NewBasicMap()
 		camera := rl.Camera{}
 		game := NewGame(&camera)
 		game.Input = &inputMock
@@ -75,7 +75,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputMock := InputMock{}
 		inputMock.KeysDown = append(inputMock.KeysDown, KeyLeft)
 
-		m := NewMap()
+		m := NewBasicMap()
 		camera := rl.Camera{}
 		game := NewGame(&camera)
 		game.Input = &inputMock
@@ -100,7 +100,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputMock := InputMock{}
 		inputMock.KeysDown = append(inputMock.KeysDown, KeyRight)
 
-		m := NewMap()
+		m := NewBasicMap()
 		camera := rl.Camera{}
 		game := NewGame(&camera)
 		game.Input = &inputMock
@@ -125,7 +125,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputMock := InputMock{}
 		inputMock.KeysDown = append(inputMock.KeysDown, KeyPunch)
 
-		m := NewMap()
+		m := NewBasicMap()
 		camera := rl.Camera{}
 		game := NewGame(&camera)
 		game.Input = &inputMock
@@ -150,7 +150,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputMock := InputMock{}
 		inputMock.KeysPressed = append(inputMock.KeysPressed, KeyJump)
 
-		m := NewMap()
+		m := NewBasicMap()
 		camera := rl.Camera{}
 		game := NewGame(&camera)
 		game.Input = &inputMock

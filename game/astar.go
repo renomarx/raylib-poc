@@ -49,7 +49,7 @@ func getNeighbors(pos rl.Vector2, v Viewer) []rl.Vector2 {
 }
 
 type Viewer interface {
-	CanSee(pos rl.Vector2) bool
+	CanSee(pos2d rl.Vector2) bool
 }
 
 func astar(start rl.Vector2, goal rl.Vector2, v Viewer) []rl.Vector2 {

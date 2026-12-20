@@ -8,7 +8,7 @@ type Game struct {
 	Input  Input
 	Camera Camera
 
-	mmap     *Map
+	mmap     Map
 	player   *Player
 	monsters []*Monster
 }
@@ -29,12 +29,11 @@ func (g *Game) GetPlayer() *Player {
 	return g.player
 }
 
-func (g *Game) SetMap(m *Map) {
-	m.game = g
+func (g *Game) SetMap(m Map) {
 	g.mmap = m
 }
 
-func (g *Game) GetMap() *Map {
+func (g *Game) GetMap() Map {
 	return g.mmap
 }
 
