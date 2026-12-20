@@ -15,7 +15,7 @@ type Game struct {
 
 func NewGame(camera *rl.Camera) *Game {
 	return &Game{
-		Input:  RawInput{},
+		Input:  &RawInput{},
 		Camera: RawCamera{Camera: camera},
 	}
 }

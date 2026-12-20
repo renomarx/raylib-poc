@@ -5,12 +5,12 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 type Key int32
 
 const (
-	KeyForward Key = rl.KeyA
-	KeyBackward
-	KeyLeft
-	KeyRight
-	KeyPunch
-	KeyJump
+	KeyForward  Key = rl.KeyW
+	KeyBackward Key = rl.KeyS
+	KeyLeft     Key = rl.KeyA
+	KeyRight    Key = rl.KeyD
+	KeyPunch    Key = rl.KeyR
+	KeyJump     Key = rl.KeySpace
 )
 
 type Input interface {
@@ -22,18 +22,18 @@ type Input interface {
 
 type RawInput struct{}
 
-func (ri RawInput) IsKeyDown(key Key) bool {
+func (ri *RawInput) IsKeyDown(key Key) bool {
 	return rl.IsKeyDown(int32(key))
 }
 
-func (ri RawInput) IsKeyPressed(key Key) bool {
+func (ri *RawInput) IsKeyPressed(key Key) bool {
 	return rl.IsKeyPressed(int32(key))
 }
 
-func (ri RawInput) GetMouseDelta() rl.Vector2 {
+func (ri *RawInput) GetMouseDelta() rl.Vector2 {
 	return rl.GetMouseDelta()
 }
 
-func (ri RawInput) GetMouseWheelMove() float32 {
+func (ri *RawInput) GetMouseWheelMove() float32 {
 	return rl.GetMouseWheelMove()
 }

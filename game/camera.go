@@ -1,3 +1,4 @@
+//go:generate mockgen -source=./camera.go -destination=./camera_mock_test.go -package=game
 package game
 
 import rl "github.com/gen2brain/raylib-go/raylib"

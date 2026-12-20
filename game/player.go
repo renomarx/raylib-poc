@@ -85,26 +85,30 @@ func (p *Player) move(dt float32) {
 
 	// 2. Yaw & Pitch around the Target (Third-Person style)
 	// Yaw: horizontal mouse movement
-	p.game.Camera.Yaw(-mouseDelta.X*float32(rotSpeed), 1)
+	if mouseDelta.X != 0 {
+		p.game.Camera.Yaw(-mouseDelta.X*float32(rotSpeed), 1)
+	}
 
 	// Pitch: vertical mouse movement
 	// Use "+mouseDelta.Y" for INVERTED Y-axis (use "-mouseDelta.Y" for standard)
-	p.game.Camera.Pitch(-mouseDelta.Y*float32(rotSpeed), 1, 1, 0)
+	if mouseDelta.Y != 0 {
+		p.game.Camera.Pitch(-mouseDelta.Y*float32(rotSpeed), 1, 1, 0)
+	}
 
 	// 3. Moving
 	// Setting moveInWorldPlane to false would allow flying in the direction you look (CameraFree behavior)
-	if p.game.Input.IsKeyDown(rl.KeyW) {
+	if p.game.Input.IsKeyDown(KeyForward) {
 		// TODO: decorallate camera movements from the game logic,
 		// making it follow the player instead of the player following the camera
 		p.game.Camera.MoveForward(moveSpeed, 1)
 	}
-	if p.game.Input.IsKeyDown(rl.KeyS) {
+	if p.game.Input.IsKeyDown(KeyBackward) {
 		p.game.Camera.MoveForward(-moveSpeed, 1)
 	}
-	if p.game.Input.IsKeyDown(rl.KeyD) {
+	if p.game.Input.IsKeyDown(KeyRight) {
 		p.game.Camera.MoveRight(moveSpeed, 1)
 	}
-	if p.game.Input.IsKeyDown(rl.KeyA) {
+	if p.game.Input.IsKeyDown(KeyLeft) {
 		p.game.Camera.MoveRight(-moveSpeed, 1)
 	}
 
@@ -183,11 +187,11 @@ func (p *Player) run(dt float32) {
 }
 
 func (p *Player) punch(dt float32) {
-	p.Punching = p.game.Input.IsKeyDown(rl.KeyR)
+	p.Punching = p.game.Input.IsKeyDown(KeyPunch)
 }
 
 func (p *Player) jump(dt float32) {
-	if p.game.Input.IsKeyPressed(rl.KeySpace) && !p.Jumping {
+	if p.game.Input.IsKeyPressed(KeyJump) && !p.Jumping {
 		p.jumpVelocity = jumpForce
 		p.Jumping = true
 	}
@@ -196,13 +200,15 @@ func (p *Player) jump(dt float32) {
 	p.Pos.Y += jumpDelta
 	p.jumpVelocity -= gravity * dt
 
-	p.game.Camera.MoveUp(jumpDelta)
+	if jumpDelta != 0 {
+		p.game.Camera.MoveUp(jumpDelta)
 
-	if p.Pos.Y <= 0.0 {
-		p.game.Camera.MoveUp(0.0 - p.Pos.Y)
-		p.Pos.Y = 0.0
-		p.jumpVelocity = 0.0
-		p.Jumping = false
+		if p.Pos.Y <= 0.0 {
+			p.game.Camera.MoveUp(0.0 - p.Pos.Y)
+			p.Pos.Y = 0.0
+			p.jumpVelocity = 0.0
+			p.Jumping = false
+		}
 	}
 }
 
