@@ -338,6 +338,88 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.Equal(t, player.Jumping, false)
 	})
 
-	// TODO: check collisions:
-	//	- with monsters
+	t.Run("collision_with_a_monster", func(t *testing.T) {
+		t.Run("collision", func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+
+			animatorMock := NewMockAnimator(ctrl)
+			pos := rl.NewVector3(0, 1.2, 0)
+			player := NewPlayer(pos)
+			player.animator = animatorMock
+			player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
+
+			cameraMock := NewMockCamera(ctrl)
+			inputStub := &InputStub{}
+			m := NewMockMap(ctrl)
+			game := newTestGame(inputStub, cameraMock, m)
+			game.SetPlayer(player)
+
+			monsterPos := rl.NewVector3(0, 1.2, 1.5) // just close enough to the right to collide with the player
+			monster := NewMonster(monsterPos, 0)
+			game.AddMonster(monster)
+
+			cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
+			cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
+			cameraMock.EXPECT().GetTarget().Return(pos).Times(1)
+			cameraMock.EXPECT().MoveRight(float32(1), uint8(1)).Times(1)
+			newPos := rl.NewVector3(0.0, 1.2, 1.0)
+			cameraMock.EXPECT().GetTarget().Return(newPos).Times(1)
+
+			inputStub.KeysDown = append(inputStub.KeysDown, KeyRight)
+
+			m.EXPECT().CheckCollision(player).Return(false).Times(1)
+
+			cameraMock.EXPECT().SetPosition(cameraPos).Times(1)
+			cameraMock.EXPECT().SetTarget(pos).Times(1)
+
+			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
+
+			player.Update(dt)
+
+			assert.Equal(t, player.Running, true)
+			assert.Equal(t, player.Punching, false)
+			assert.Equal(t, player.Jumping, false)
+		})
+
+		t.Run("no_collision", func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+
+			animatorMock := NewMockAnimator(ctrl)
+			pos := rl.NewVector3(0, 1.2, 0)
+			player := NewPlayer(pos)
+			player.animator = animatorMock
+			player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
+
+			cameraMock := NewMockCamera(ctrl)
+			inputStub := &InputStub{}
+			m := NewMockMap(ctrl)
+			game := newTestGame(inputStub, cameraMock, m)
+			game.SetPlayer(player)
+
+			monsterPos := rl.NewVector3(0, 1.2, 1.6) // too far to the right to collide with the player
+			monster := NewMonster(monsterPos, 0)
+			game.AddMonster(monster)
+
+			cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
+			cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
+			cameraMock.EXPECT().GetTarget().Return(pos).Times(1)
+			cameraMock.EXPECT().MoveRight(float32(1), uint8(1)).Times(1)
+			newPos := rl.NewVector3(0.0, 1.2, 1.0)
+			cameraMock.EXPECT().GetTarget().Return(newPos).Times(1)
+
+			inputStub.KeysDown = append(inputStub.KeysDown, KeyRight)
+
+			m.EXPECT().CheckCollision(player).Return(false).Times(1)
+
+			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
+
+			game.SetPlayer(player)
+
+			player.Update(dt)
+
+			assert.Equal(t, player.Running, true)
+			assert.Equal(t, player.Punching, false)
+			assert.Equal(t, player.Jumping, false)
+		})
+	})
 }
