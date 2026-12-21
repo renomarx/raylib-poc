@@ -164,21 +164,21 @@ func (p *Player) jump(dt float32) {
 		p.jumpVelocity = jumpForce
 		p.Jumping = true
 	}
+	if !p.Jumping {
+		return
+	}
 
 	jumpDelta := p.jumpVelocity * dt
 	p.Pos.Y += jumpDelta
 	p.jumpVelocity -= gravity * dt
 
-	if jumpDelta != 0 {
-		p.game.Camera.MoveUp(jumpDelta)
-
-		if p.Pos.Y <= 0.0 {
-			p.game.Camera.MoveUp(0.0 - p.Pos.Y)
-			p.Pos.Y = 0.0
-			p.jumpVelocity = 0.0
-			p.Jumping = false
-		}
+	if p.Pos.Y <= 0.0 {
+		jumpDelta = jumpDelta - p.Pos.Y
+		p.Pos.Y = 0.0
+		p.jumpVelocity = 0.0
+		p.Jumping = false
 	}
+	p.game.Camera.MoveUp(jumpDelta)
 }
 
 func (p *Player) updateAnimations(dt float32) {
