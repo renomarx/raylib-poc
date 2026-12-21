@@ -119,8 +119,7 @@ func (p *Player) move(dt float32) {
 		p.game.Camera.MoveToTarget(-wheel * 2.0)
 	}
 
-	p.Pos = p.game.Camera.GetTarget()
-	p.Pos.Y = p.Pos.Y - 0.5 // mid-size of the player
+	p.updatePosFromCamTarget(p.game.Camera.GetTarget())
 
 	// Player rotation
 	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.GetPosition().X, Y: p.game.Camera.GetPosition().Z}, p.GetPos2D())
@@ -148,7 +147,11 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 func (p *Player) resetOldPos(oldCamPos, oldCamTarget rl.Vector3) {
 	p.game.Camera.SetPosition(oldCamPos)
 	p.game.Camera.SetTarget(oldCamTarget)
-	p.Pos = oldCamTarget
+	p.updatePosFromCamTarget(oldCamTarget)
+}
+
+func (p *Player) updatePosFromCamTarget(camTarget rl.Vector3) {
+	p.Pos = camTarget
 	p.Pos.Y = p.Pos.Y - 0.5 // mid-size of the player
 }
 

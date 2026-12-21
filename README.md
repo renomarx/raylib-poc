@@ -34,6 +34,12 @@ go run .
   go generate ./...
   ```
 
+- Test:
+
+  ```bash
+  go test ./...
+  ```
+
 ### Cheatsheet
 
 - Inspect a glb file using [f3d](https://f3d.app/):
