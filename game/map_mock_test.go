@@ -48,16 +48,16 @@ func (mr *MockMapMockRecorder) CheckCollision(player interface{}) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CheckCollision", reflect.TypeOf((*MockMap)(nil).CheckCollision), player)
 }
 
-// IsObstacle mocks base method.
-func (m *MockMap) IsObstacle(pos2d raylib.Vector2) bool {
+// IsClear mocks base method.
+func (m *MockMap) IsClear(pos2d raylib.Vector2) bool {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "IsObstacle", pos2d)
+	ret := m.ctrl.Call(m, "IsClear", pos2d)
 	ret0, _ := ret[0].(bool)
 	return ret0
 }
 
-// IsObstacle indicates an expected call of IsObstacle.
-func (mr *MockMapMockRecorder) IsObstacle(pos2d interface{}) *gomock.Call {
+// IsClear indicates an expected call of IsClear.
+func (mr *MockMapMockRecorder) IsClear(pos2d interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IsObstacle", reflect.TypeOf((*MockMap)(nil).IsObstacle), pos2d)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IsClear", reflect.TypeOf((*MockMap)(nil).IsClear), pos2d)
 }

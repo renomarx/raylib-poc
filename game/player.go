@@ -1,8 +1,6 @@
 package game
 
 import (
-	"math"
-
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game/assets"
 )
@@ -18,7 +16,7 @@ type Player struct {
 	// world-related
 	Pos      rl.Vector3
 	Rotation float32
-	Radius   float64
+	Radius   float32
 	game     *Game
 
 	// attributes
@@ -122,7 +120,7 @@ func (p *Player) move(dt float32) {
 	p.updatePosFromCamTarget(p.game.Camera.GetTarget())
 
 	// Player rotation
-	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.GetPosition().X, Y: p.game.Camera.GetPosition().Z}, p.GetPos2D())
+	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.GetPosition().X, Y: p.game.Camera.GetPosition().Z}, pos2D(p.Pos))
 	p.Model.Transform = rl.MatrixRotateY(playerRot)
 
 	p.checkCollisions(dt, oldCamPos, oldCamTarget)
@@ -133,11 +131,10 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 		p.resetOldPos(oldCamPos, oldCamTarget)
 	}
 
+	pos2d := pos2D(p.Pos)
 	for _, monster := range p.game.monsters {
 		// Monsters collision detection
-		if math.Abs(float64(monster.Pos.X-p.Pos.X)) < p.Radius+monster.Radius &&
-			math.Abs(float64(monster.Pos.Z-p.Pos.Z)) < p.Radius+monster.Radius &&
-			math.Abs(float64(monster.Pos.Y-p.Pos.Y)) < p.Radius+monster.Radius {
+		if rl.CheckCollisionCircles(pos2d, p.Radius, pos2D(monster.Pos), monster.Radius) {
 			// Collision detected, reset camera position
 			p.resetOldPos(oldCamPos, oldCamTarget)
 		}
@@ -153,10 +150,6 @@ func (p *Player) resetOldPos(oldCamPos, oldCamTarget rl.Vector3) {
 func (p *Player) updatePosFromCamTarget(camTarget rl.Vector3) {
 	p.Pos = camTarget
 	p.Pos.Y = p.Pos.Y - 0.5 // mid-size of the player
-}
-
-func (p *Player) GetPos2D() rl.Vector2 {
-	return rl.NewVector2(p.Pos.X, p.Pos.Z)
 }
 
 func (p *Player) run(dt float32) {

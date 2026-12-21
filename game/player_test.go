@@ -46,9 +46,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
-		assert.Equal(t, player.Running, false)
-		assert.Equal(t, player.Punching, false)
-		assert.Equal(t, player.Jumping, false)
+		assert.Equal(t, rl.Vector3{X: pos.X, Y: pos.Y - 0.5, Z: pos.Z}, player.Pos)
+		assert.Equal(t, false, player.Running)
+		assert.Equal(t, false, player.Punching)
+		assert.Equal(t, false, player.Jumping)
 	})
 
 	t.Run("going_forward", func(t *testing.T) {
@@ -81,10 +82,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
-		assert.Equal(t, player.Pos, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z})
-		assert.Equal(t, player.Running, true)
-		assert.Equal(t, player.Punching, false)
-		assert.Equal(t, player.Jumping, false)
+		assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z}, player.Pos)
+		assert.Equal(t, true, player.Running)
+		assert.Equal(t, false, player.Punching)
+		assert.Equal(t, false, player.Jumping)
 	})
 
 	t.Run("going_backward", func(t *testing.T) {
@@ -117,10 +118,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
-		assert.Equal(t, player.Pos, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z})
-		assert.Equal(t, player.Running, true)
-		assert.Equal(t, player.Punching, false)
-		assert.Equal(t, player.Jumping, false)
+		assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z}, player.Pos)
+		assert.Equal(t, true, player.Running)
+		assert.Equal(t, false, player.Punching)
+		assert.Equal(t, false, player.Jumping)
 	})
 
 	t.Run("going_left", func(t *testing.T) {
@@ -153,10 +154,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
-		assert.Equal(t, player.Pos, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z})
-		assert.Equal(t, player.Running, true)
-		assert.Equal(t, player.Punching, false)
-		assert.Equal(t, player.Jumping, false)
+		assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z}, player.Pos)
+		assert.Equal(t, true, player.Running)
+		assert.Equal(t, false, player.Punching)
+		assert.Equal(t, false, player.Jumping)
 	})
 
 	t.Run("going_right", func(t *testing.T) {
@@ -191,10 +192,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
-		assert.Equal(t, player.Pos, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z})
-		assert.Equal(t, player.Running, true)
-		assert.Equal(t, player.Punching, false)
-		assert.Equal(t, player.Jumping, false)
+		assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z}, player.Pos)
+		assert.Equal(t, true, player.Running)
+		assert.Equal(t, false, player.Punching)
+		assert.Equal(t, false, player.Jumping)
 	})
 
 	t.Run("punch", func(t *testing.T) {
@@ -224,9 +225,9 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
-		assert.Equal(t, player.Running, false)
-		assert.Equal(t, player.Punching, true)
-		assert.Equal(t, player.Jumping, false)
+		assert.Equal(t, false, player.Running)
+		assert.Equal(t, true, player.Punching)
+		assert.Equal(t, false, player.Jumping)
 	})
 
 	t.Run("jump", func(t *testing.T) {
@@ -257,10 +258,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
-		assert.Equal(t, player.Pos.Y, 1.7) // = pos.Y(1.2)-0.5(playerSize/2) + 1.0(jumpDelta) = 0.7+1.0 = 1.7
-		assert.Equal(t, player.Running, false)
-		assert.Equal(t, player.Punching, false)
-		assert.Equal(t, player.Jumping, true)
+		assert.Equal(t, 1.7, player.Pos.Y) // = pos.Y(1.2)-0.5(playerSize/2) + 1.0(jumpDelta) = 0.7+1.0 = 1.7
+		assert.Equal(t, false, player.Running)
+		assert.Equal(t, false, player.Punching)
+		assert.Equal(t, true, player.Jumping)
 	})
 
 	t.Run("jump_loop", func(t *testing.T) {
@@ -298,9 +299,9 @@ func TestPlayerUpdate(t *testing.T) {
 			player.Update(dt)
 
 			assert.Equal(t, player.Pos.Y, pos.Y-0.5+jumpDeltas[i])
-			assert.Equal(t, player.Running, false)
-			assert.Equal(t, player.Punching, false)
-			assert.Equal(t, player.Jumping, i < len(jumpDeltas)-1) // Last update should set Jumping to false
+			assert.Equal(t, false, player.Running)
+			assert.Equal(t, false, player.Punching)
+			assert.Equal(t, i < len(jumpDeltas)-1, player.Jumping) // Last update should set Jumping to false
 		}
 	})
 
@@ -337,10 +338,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
-		assert.Equal(t, player.Pos, rl.Vector3{X: pos.X, Y: pos.Y - 0.5, Z: pos.Z})
-		assert.Equal(t, player.Running, true)
-		assert.Equal(t, player.Punching, false)
-		assert.Equal(t, player.Jumping, false)
+		assert.Equal(t, rl.Vector3{X: pos.X, Y: pos.Y - 0.5, Z: pos.Z}, player.Pos)
+		assert.Equal(t, true, player.Running)
+		assert.Equal(t, false, player.Punching)
+		assert.Equal(t, false, player.Jumping)
 	})
 
 	t.Run("collision_with_a_monster", func(t *testing.T) {
@@ -381,10 +382,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 			player.Update(dt)
 
-			assert.Equal(t, player.Pos, rl.Vector3{X: pos.X, Y: pos.Y - 0.5, Z: pos.Z})
-			assert.Equal(t, player.Running, true)
-			assert.Equal(t, player.Punching, false)
-			assert.Equal(t, player.Jumping, false)
+			assert.Equal(t, rl.Vector3{X: pos.X, Y: pos.Y - 0.5, Z: pos.Z}, player.Pos)
+			assert.Equal(t, true, player.Running)
+			assert.Equal(t, false, player.Punching)
+			assert.Equal(t, false, player.Jumping)
 		})
 
 		t.Run("no_collision", func(t *testing.T) {
@@ -402,7 +403,7 @@ func TestPlayerUpdate(t *testing.T) {
 			game := newTestGame(inputStub, cameraMock, m)
 			game.SetPlayer(player)
 
-			monsterPos := rl.NewVector3(0, 1.2, 1.6) // too far to the right to collide with the player
+			monsterPos := rl.NewVector3(0, 1.2, 1.7) // too far to the right to collide with the player
 			monster := NewMonster(monsterPos, 0)
 			game.AddMonster(monster)
 
@@ -423,10 +424,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 			player.Update(dt)
 
-			assert.Equal(t, player.Pos, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z})
-			assert.Equal(t, player.Running, true)
-			assert.Equal(t, player.Punching, false)
-			assert.Equal(t, player.Jumping, false)
+			assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z}, player.Pos)
+			assert.Equal(t, true, player.Running)
+			assert.Equal(t, false, player.Punching)
+			assert.Equal(t, false, player.Jumping)
 		})
 	})
 }

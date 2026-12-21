@@ -52,12 +52,12 @@ go run .
 
 - [x] Custom camera
 - [x] Jump
-- [ ] Refacto:
+- [x] Refacto:
   - [x] Separate objects in files
   - [x] Separate game and graphics package
   - [x] Load assets outside game logic (for assets to be re-usable)
   - [x] Make interfaces for inputs and camera to be able to unit test
-  - [ ] Unit tests
+  - [x] Unit tests
 - [ ] Monster punch
 - [ ] Player die & restart
 - [ ] User interface

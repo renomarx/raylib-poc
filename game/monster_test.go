@@ -1,0 +1,214 @@
+package game
+
+import (
+	"testing"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+	gomock "github.com/golang/mock/gomock"
+	"github.com/renomarx/raylib-poc/lib/assert"
+)
+
+func TestMonsterUpdate(t *testing.T) {
+
+	dt := float32(0.01)
+
+	t.Run("running_towards_player", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		cameraMock := NewMockCamera(ctrl)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraMock, m)
+
+		pos := rl.NewVector3(0, 1.2, 0)
+		player := NewPlayer(pos)
+		game.SetPlayer(player)
+
+		monster := NewMonster(rl.NewVector3(-12, 1.2, 6), 0)
+		animatorMock := NewMockAnimator(ctrl)
+		monster.animator = animatorMock
+
+		monster.anims = []rl.ModelAnimation{
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'y', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
+		}
+		game.AddMonster(monster)
+
+		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
+
+		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[6], float32(1)) // Running
+
+		monster.Update(dt)
+
+		assert.Equal(t, rl.NewVector3(-11.95, 1.2, 6), monster.Pos)
+		assert.Equal(t, false, monster.Dead)
+	})
+
+	t.Run("cannot_reach_player_because_of_obstacles", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		cameraMock := NewMockCamera(ctrl)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraMock, m)
+
+		pos := rl.NewVector3(0, 1.2, 0)
+		player := NewPlayer(pos)
+		game.SetPlayer(player)
+
+		monster := NewMonster(rl.NewVector3(-12, 1.2, 6), 0)
+		animatorMock := NewMockAnimator(ctrl)
+		monster.animator = animatorMock
+
+		monster.anims = []rl.ModelAnimation{
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'y', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
+		}
+		game.AddMonster(monster)
+
+		m.EXPECT().IsClear(gomock.Any()).Return(true).Times(4) // No obstacle between monster and player
+		m.EXPECT().IsClear(gomock.Any()).Return(false).AnyTimes()
+
+		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[0], float32(1)) // Dancing
+
+		monster.Update(dt)
+
+		assert.Equal(t, rl.NewVector3(-12, 1.2, 6), monster.Pos)
+		assert.Equal(t, false, monster.Dead)
+	})
+
+	t.Run("dancing_closed_to_the_player", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		cameraMock := NewMockCamera(ctrl)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraMock, m)
+
+		pos := rl.NewVector3(0, 1.2, 0)
+		player := NewPlayer(pos)
+		game.SetPlayer(player)
+
+		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
+		monster := NewMonster(monsterPos, 0)
+		animatorMock := NewMockAnimator(ctrl)
+		monster.animator = animatorMock
+
+		monster.anims = []rl.ModelAnimation{
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'y', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
+		}
+		game.AddMonster(monster)
+
+		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
+
+		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[0], float32(1)) // Dancing
+
+		monster.Update(dt)
+
+		assert.Equal(t, monsterPos, monster.Pos) // should not have moved
+		assert.Equal(t, false, monster.Dead)
+	})
+
+	t.Run("get_punched", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		cameraMock := NewMockCamera(ctrl)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraMock, m)
+
+		pos := rl.NewVector3(0, 1.2, 0)
+		player := NewPlayer(pos)
+		player.Punching = true
+		game.SetPlayer(player)
+
+		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
+		monster := NewMonster(monsterPos, 0)
+		animatorMock := NewMockAnimator(ctrl)
+		monster.animator = animatorMock
+
+		monster.anims = []rl.ModelAnimation{
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'y', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
+		}
+		game.AddMonster(monster)
+
+		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
+
+		cameraPos := rl.NewVector3(0.8, 0.5, -0.9)
+		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
+		cameraMock.EXPECT().GetTarget().Return(pos).AnyTimes()
+
+		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[1], float32(1)) // Dying
+
+		monster.Update(dt)
+
+		assert.Equal(t, monsterPos, monster.Pos) // should not have moved
+		assert.Equal(t, true, monster.Dead)
+	})
+
+	t.Run("get_not_punched", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		cameraMock := NewMockCamera(ctrl)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraMock, m)
+
+		pos := rl.NewVector3(0, 1.2, 0)
+		player := NewPlayer(pos)
+		player.Punching = true
+		game.SetPlayer(player)
+
+		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
+		monster := NewMonster(monsterPos, 0)
+		animatorMock := NewMockAnimator(ctrl)
+		monster.animator = animatorMock
+
+		monster.anims = []rl.ModelAnimation{
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'y', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
+		}
+		game.AddMonster(monster)
+
+		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
+
+		cameraPos := rl.NewVector3(-0.8, 0.5, -0.9) // The player is not looking at the monster
+		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
+		cameraMock.EXPECT().GetTarget().Return(pos).AnyTimes()
+
+		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[0], float32(1)) // Dancing
+
+		monster.Update(dt)
+
+		assert.Equal(t, monsterPos, monster.Pos) // should not have moved
+		assert.Equal(t, false, monster.Dead)
+	})
+
+}

@@ -10,7 +10,7 @@ import (
 
 type Map interface {
 	CheckCollision(player *Player) bool
-	IsObstacle(pos2d rl.Vector2) bool
+	IsClear(pos2d rl.Vector2) bool
 }
 
 type BasicMap struct {
@@ -86,7 +86,7 @@ func (m *BasicMap) CheckCollision(player *Player) bool {
 	return false
 }
 
-func (m *BasicMap) IsObstacle(pos2d rl.Vector2) bool {
+func (m *BasicMap) IsClear(pos2d rl.Vector2) bool {
 	x := (int)(pos2d.X - m.Position.X + 0.5)
 	y := (int)(pos2d.Y - m.Position.Z + 0.5)
 

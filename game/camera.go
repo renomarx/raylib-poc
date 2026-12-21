@@ -60,3 +60,16 @@ func (camera RawCamera) GetTarget() rl.Vector3 {
 func (camera RawCamera) SetTarget(target rl.Vector3) {
 	camera.Target = target
 }
+
+func isPointTargeted(camera Camera, pos rl.Vector3) bool {
+	camPos := rl.Vector2{X: camera.GetPosition().X, Y: camera.GetPosition().Z}
+	camTarget := rl.Vector2{X: camera.GetTarget().X, Y: camera.GetTarget().Z}
+	pos2d := rl.Vector2{X: pos.X, Y: pos.Z}
+
+	// Calculate angle between two vectors, considering a common origin (camTarget)
+	v1Normal := rl.Vector2Normalize(rl.Vector2Subtract(camPos, camTarget))
+	v2Normal := rl.Vector2Normalize(rl.Vector2Subtract(pos2d, camTarget))
+	angle := rl.Vector2Angle(v1Normal, v2Normal) * rl.Rad2deg
+
+	return angle+30 >= 180 || angle-30 <= -180 // Aligned +- 30°
+}

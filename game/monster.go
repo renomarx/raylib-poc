@@ -1,8 +1,6 @@
 package game
 
 import (
-	"math"
-
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game/assets"
 )
@@ -12,7 +10,7 @@ type Monster struct {
 	Pos             rl.Vector3
 	Rotation        float32
 	initialRotation float32
-	Radius          float64
+	Radius          float32
 	game            *Game
 
 	// attributes
@@ -20,6 +18,7 @@ type Monster struct {
 
 	// 3d objects
 	Model            rl.Model
+	animator         Animator
 	anims            []rl.ModelAnimation
 	animIndex        int
 	animCurrentFrame int
@@ -31,6 +30,7 @@ func NewMonster(pos rl.Vector3, rot float32) *Monster {
 		Rotation:        rot,
 		initialRotation: rot,
 		Radius:          0.3,
+		animator:        &RawAnimator{},
 	}
 }
 
@@ -55,17 +55,18 @@ func (m *Monster) Update(dt float32) {
 	m.updateAnimations(dt)
 }
 
+// Monster IA
 func (m *Monster) ia(dt float32) {
-	// Monster IA
+	moveSpeed := 5.0 * dt
+	pos2d := rl.Vector2{X: m.Pos.X, Y: m.Pos.Z}
 	if !m.Dead {
-		pos2d := rl.Vector2{X: m.Pos.X, Y: m.Pos.Z}
-		pathToPlayer := astar(pos2d, m.game.player.GetPos2D(), m)
+		pathToPlayer := astar(pos2d, pos2D(m.game.player.Pos), m)
 		if len(pathToPlayer) > 1 {
 			// Rotating into wanted direction
 			m.Rotation = m.initialRotation + rl.Vector2LineAngle(pos2d, pathToPlayer[1])
 			m.Model.Transform = rl.MatrixRotateY(m.Rotation)
 			// Moving to direction
-			pos2d = pos2d.MoveTowards(pathToPlayer[1], 0.05)
+			pos2d = pos2d.MoveTowards(pathToPlayer[1], moveSpeed)
 			m.Pos = rl.Vector3{X: pos2d.X, Y: m.Pos.Y, Z: pos2d.Y}
 			// Running
 			m.animIndex = 6 // Running
@@ -75,7 +76,7 @@ func (m *Monster) ia(dt float32) {
 	}
 
 	// Player <-> monster interactions
-	if math.Abs(float64(m.Pos.X-m.game.player.Pos.X)) < m.game.player.Radius*2+m.Radius && math.Abs(float64(m.Pos.Z-m.game.player.Pos.Z)) < m.game.player.Radius*2+m.Radius {
+	if rl.CheckCollisionCircles(pos2d, m.Radius+0.1, pos2D(m.game.player.Pos), m.game.player.Radius+0.1) { // slightly extending the radiuses to get punch range
 		// if player is punching the monster, it dies (if not already dead)
 		if m.game.player.Punching && !m.Dead && isPointTargeted(m.game.Camera, m.Pos) {
 			m.Dead = true
@@ -85,21 +86,12 @@ func (m *Monster) ia(dt float32) {
 	}
 }
 
-func (m *Monster) CanSee(pos2d rl.Vector2) bool {
-	return m.game.GetMap().IsObstacle(pos2d)
+func (m *Monster) PathClear(pos2d rl.Vector2) bool {
+	return m.game.GetMap().IsClear(pos2d)
 }
 
-func isPointTargeted(camera Camera, pos rl.Vector3) bool {
-	camPos := rl.Vector2{X: camera.GetPosition().X, Y: camera.GetPosition().Z}
-	camTarget := rl.Vector2{X: camera.GetTarget().X, Y: camera.GetTarget().Z}
-	pos2d := rl.Vector2{X: pos.X, Y: pos.Z}
-
-	// Calculate angle between two vectors, considering a common origin (camTarget)
-	v1Normal := rl.Vector2Normalize(rl.Vector2Subtract(camPos, camTarget))
-	v2Normal := rl.Vector2Normalize(rl.Vector2Subtract(pos2d, camTarget))
-	angle := rl.Vector2Angle(v1Normal, v2Normal) * rl.Rad2deg
-
-	return angle+30 >= 180 || angle-30 <= -180 // Aligned +- 30°
+func (m *Monster) IsCloseEnoughToGoal(pos rl.Vector2, goal rl.Vector2) bool {
+	return rl.CheckCollisionCircles(pos, float32(m.Radius)+0.1, goal, float32(m.game.player.Radius))
 }
 
 func (m *Monster) updateAnimations(dt float32) {
@@ -111,7 +103,7 @@ func (m *Monster) updateAnimations(dt float32) {
 	default:
 		m.animCurrentFrame = (m.animCurrentFrame + 1) % int(animPlaying.KeyframeCount)
 	}
-	rl.UpdateModelAnimation(m.Model, animPlaying, float32(m.animCurrentFrame))
+	m.animator.UpdateModelAnimation(m.Model, animPlaying, float32(m.animCurrentFrame))
 }
 
 func (m *Monster) Unload() {

@@ -26,33 +26,34 @@ func (p PriorityArray) Less(i, j int) bool {
 	return p[i].Priority < p[j].Priority
 }
 
-func getNeighbors(pos rl.Vector2, v Viewer) []rl.Vector2 {
+func getNeighbors(pos rl.Vector2, v AstarMover) []rl.Vector2 {
 	neighbors := make([]rl.Vector2, 0, 4)
 	left := rl.Vector2{X: pos.X - astarStep, Y: pos.Y}
-	if v.CanSee(left) {
+	if v.PathClear(left) {
 		neighbors = append(neighbors, left)
 	}
 	right := rl.Vector2{X: pos.X + astarStep, Y: pos.Y}
-	if v.CanSee(right) {
+	if v.PathClear(right) {
 		neighbors = append(neighbors, right)
 	}
 	up := rl.Vector2{X: pos.X, Y: pos.Y - astarStep}
-	if v.CanSee(up) {
+	if v.PathClear(up) {
 		neighbors = append(neighbors, up)
 	}
 	down := rl.Vector2{X: pos.X, Y: pos.Y + astarStep}
-	if v.CanSee(down) {
+	if v.PathClear(down) {
 		neighbors = append(neighbors, down)
 	}
 
 	return neighbors
 }
 
-type Viewer interface {
-	CanSee(pos2d rl.Vector2) bool
+type AstarMover interface {
+	PathClear(pos2d rl.Vector2) bool
+	IsCloseEnoughToGoal(pos rl.Vector2, goal rl.Vector2) bool
 }
 
-func astar(start rl.Vector2, goal rl.Vector2, v Viewer) []rl.Vector2 {
+func astar(start rl.Vector2, goal rl.Vector2, v AstarMover) []rl.Vector2 {
 	var result []rl.Vector2
 	frontier := make(PriorityArray, 0, 8)
 	frontier = append(frontier, PriorityPos{start, 1})
@@ -64,7 +65,7 @@ func astar(start rl.Vector2, goal rl.Vector2, v Viewer) []rl.Vector2 {
 	for len(frontier) > 0 {
 		sort.Stable(frontier)
 		current := frontier[0]
-		if astarVectorEquals(current.Vector2, goal) {
+		if v.IsCloseEnoughToGoal(current.Vector2, goal) {
 			p := current.Vector2
 			result = append([]rl.Vector2{p}, result...)
 			for p != start {
@@ -90,6 +91,7 @@ func astar(start rl.Vector2, goal rl.Vector2, v Viewer) []rl.Vector2 {
 	return result
 }
 
-func astarVectorEquals(v1 rl.Vector2, v2 rl.Vector2) bool {
-	return math.Abs(float64(v1.X-v2.X)) < 1 && math.Abs(float64(v1.Y-v2.Y)) < 1
+func astarVectorEquals(v1 rl.Vector2, v2 rl.Vector2, v AstarMover) bool {
+	return rl.CheckCollisionCircles(v1, 0.3, v2, 0.3)
+	//return math.Abs(float64(v1.X-v2.X)) < v.MinDistanceFromGoal() && math.Abs(float64(v1.Y-v2.Y)) < v.MinDistanceFromGoal()
 }
