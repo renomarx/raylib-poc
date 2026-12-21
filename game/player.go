@@ -32,6 +32,7 @@ type Player struct {
 	Model   rl.Model
 	texture rl.Texture2D
 	// animations
+	animator         Animator
 	animCurrentFrame int
 	runAnim          []rl.ModelAnimation
 	punchAnim        []rl.ModelAnimation
@@ -41,8 +42,9 @@ type Player struct {
 
 func NewPlayer(pos rl.Vector3) *Player {
 	return &Player{
-		Pos:    pos,
-		Radius: 0.3,
+		Pos:      pos,
+		Radius:   0.3,
+		animator: &RawAnimator{},
 	}
 }
 
@@ -193,7 +195,7 @@ func (p *Player) updateAnimations(dt float32) {
 	// With kenney assets, animations run on index 1
 	currentAnim := animPlaying[1]
 	p.animCurrentFrame = (p.animCurrentFrame + 1) % int(currentAnim.KeyframeCount)
-	rl.UpdateModelAnimation(p.Model, currentAnim, float32(p.animCurrentFrame))
+	p.animator.UpdateModelAnimation(p.Model, currentAnim, float32(p.animCurrentFrame))
 }
 
 func (p *Player) Unload() {
