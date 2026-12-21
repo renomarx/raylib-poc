@@ -81,6 +81,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
+		assert.Equal(t, player.Pos, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z})
 		assert.Equal(t, player.Running, true)
 		assert.Equal(t, player.Punching, false)
 		assert.Equal(t, player.Jumping, false)
@@ -116,6 +117,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
+		assert.Equal(t, player.Pos, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z})
 		assert.Equal(t, player.Running, true)
 		assert.Equal(t, player.Punching, false)
 		assert.Equal(t, player.Jumping, false)
@@ -151,6 +153,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
+		assert.Equal(t, player.Pos, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z})
 		assert.Equal(t, player.Running, true)
 		assert.Equal(t, player.Punching, false)
 		assert.Equal(t, player.Jumping, false)
@@ -188,6 +191,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
+		assert.Equal(t, player.Pos, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z})
 		assert.Equal(t, player.Running, true)
 		assert.Equal(t, player.Punching, false)
 		assert.Equal(t, player.Jumping, false)
@@ -333,6 +337,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
+		assert.Equal(t, player.Pos, rl.Vector3{X: pos.X, Y: pos.Y - 0.5, Z: pos.Z})
 		assert.Equal(t, player.Running, true)
 		assert.Equal(t, player.Punching, false)
 		assert.Equal(t, player.Jumping, false)
@@ -376,6 +381,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 			player.Update(dt)
 
+			assert.Equal(t, player.Pos, rl.Vector3{X: pos.X, Y: pos.Y - 0.5, Z: pos.Z})
 			assert.Equal(t, player.Running, true)
 			assert.Equal(t, player.Punching, false)
 			assert.Equal(t, player.Jumping, false)
@@ -417,6 +423,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 			player.Update(dt)
 
+			assert.Equal(t, player.Pos, rl.Vector3{X: newPos.X, Y: newPos.Y - 0.5, Z: newPos.Z})
 			assert.Equal(t, player.Running, true)
 			assert.Equal(t, player.Punching, false)
 			assert.Equal(t, player.Jumping, false)

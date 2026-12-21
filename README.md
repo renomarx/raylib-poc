@@ -22,7 +22,19 @@ go run .
 
 - Press "R" to punch
 
-## Cheatsheet
+## Dev
+
+- Generate mocks:
+
+  ```bash
+  # if not already installed
+  go install github.com/golang/mock/mockgen@latest
+
+  # (re-)generate all mocks
+  go generate ./...
+  ```
+
+### Cheatsheet
 
 - Inspect a glb file using [f3d](https://f3d.app/):
 

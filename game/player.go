@@ -131,8 +131,7 @@ func (p *Player) move(dt float32) {
 
 func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3) {
 	if p.game.GetMap().CheckCollision(p) {
-		p.game.Camera.SetPosition(oldCamPos)
-		p.game.Camera.SetTarget(oldCamTarget)
+		p.resetOldPos(oldCamPos, oldCamTarget)
 	}
 
 	for _, monster := range p.game.monsters {
@@ -141,10 +140,16 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 			math.Abs(float64(monster.Pos.Z-p.Pos.Z)) < p.Radius+monster.Radius &&
 			math.Abs(float64(monster.Pos.Y-p.Pos.Y)) < p.Radius+monster.Radius {
 			// Collision detected, reset camera position
-			p.game.Camera.SetPosition(oldCamPos)
-			p.game.Camera.SetTarget(oldCamTarget)
+			p.resetOldPos(oldCamPos, oldCamTarget)
 		}
 	}
+}
+
+func (p *Player) resetOldPos(oldCamPos, oldCamTarget rl.Vector3) {
+	p.game.Camera.SetPosition(oldCamPos)
+	p.game.Camera.SetTarget(oldCamTarget)
+	p.Pos = oldCamTarget
+	p.Pos.Y = p.Pos.Y - 0.5 // mid-size of the player
 }
 
 func (p *Player) GetPos2D() rl.Vector2 {
