@@ -164,6 +164,7 @@ func (p *Player) jump(dt float32) {
 	if p.game.Input.IsKeyPressed(KeyJump) && !p.Jumping {
 		p.jumpVelocity = jumpForce
 		p.Jumping = true
+		p.animCurrentFrame = 0
 	}
 	if !p.Jumping {
 		return
@@ -178,6 +179,7 @@ func (p *Player) jump(dt float32) {
 		p.Pos.Y = 0.0
 		p.jumpVelocity = 0.0
 		p.Jumping = false
+		p.animCurrentFrame = 0
 	}
 	p.game.Camera.MoveUp(jumpDelta)
 }

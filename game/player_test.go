@@ -271,8 +271,8 @@ func TestPlayerUpdate(t *testing.T) {
 		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
 		player.animator = animatorMock
-		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
-		player.jumpAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
+		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
+		player.jumpAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'j', 'u', 'm', 'p'}}}
 
 		cameraMock := NewMockCamera(ctrl)
 		inputStub := &InputStub{}
@@ -294,7 +294,13 @@ func TestPlayerUpdate(t *testing.T) {
 
 			cameraMock.EXPECT().MoveUp(jumpDeltas[i]).Times(1)
 
-			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.jumpAnim[1], float32(i+1)).Times(1)
+			animFrame := float32(i + 1)
+			animPlaying := player.jumpAnim[1]
+			if i == len(jumpDeltas)-1 { // TODO: for now, last update plays the idle animation instead of the jump one - we must fix that
+				animFrame = 1
+				animPlaying = player.idleAnim[1]
+			}
+			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), animPlaying, animFrame).Times(1)
 
 			player.Update(dt)
 

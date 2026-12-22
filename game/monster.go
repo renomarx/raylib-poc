@@ -1,6 +1,8 @@
 package game
 
 import (
+	"math/rand/v2"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game/assets"
 )
@@ -12,9 +14,12 @@ type Monster struct {
 	initialRotation float32
 	Radius          float32
 	game            *Game
+	randFloat64     func() float64
 
 	// attributes
-	Dead bool
+	Dead        bool
+	Punching    bool
+	punchChance float32 // Percentage of chance, every second, that the monster punches the player when close to him
 
 	// 3d objects
 	Model            rl.Model
@@ -31,6 +36,8 @@ func NewMonster(pos rl.Vector3, rot float32) *Monster {
 		initialRotation: rot,
 		Radius:          0.3,
 		animator:        &RawAnimator{},
+		punchChance:     15, // 15% chances of punching every second when close to the player
+		randFloat64:     rand.Float64,
 	}
 }
 
@@ -38,13 +45,20 @@ func (m *Monster) Load() {
 	m.Model = assets.LoadModel("art/monsters/robot.glb")
 	// ANIMATIONS
 	m.anims = assets.LoadModelAnimations("art/monsters/robot.glb")
-	// 0: running
-	// 1: die
-	// 2: idle
-	// 3:
-	// 4:
-	// 5: punching
-	// 6: dancing
+	// 0: Robot_Dance
+	// 1: Robot_Death
+	// 2: Robot_Idle
+	// 3: Robot_Jump
+	// 4: Robot_No
+	// 5: Robot_Punch
+	// 6: Robot_Running
+	// 7: Robot_Sitting
+	// 8: Robot_Standing
+	// 9: Robot_ThumbsUp
+	// 10: Robot_Walking
+	// 11: Robot_WalkJump
+	// 12: Robot_Wave
+	// 13: Robot_Yes
 	m.animIndex = 2
 	m.animCurrentFrame = 0
 }
@@ -57,9 +71,14 @@ func (m *Monster) Update(dt float32) {
 
 // Monster IA
 func (m *Monster) ia(dt float32) {
-	moveSpeed := 5.0 * dt
-	pos2d := rl.Vector2{X: m.Pos.X, Y: m.Pos.Z}
-	if !m.Dead {
+	if m.Dead {
+		return
+	}
+	pos2d := pos2D(m.Pos)
+
+	if m.isReadyToMove(dt) {
+		// Moving towards player
+		moveSpeed := 5.0 * dt
 		pathToPlayer := astar(pos2d, pos2D(m.game.player.Pos), m)
 		if len(pathToPlayer) > 1 {
 			// Rotating into wanted direction
@@ -75,15 +94,74 @@ func (m *Monster) ia(dt float32) {
 		}
 	}
 
+	isCloseToPlayer := rl.CheckCollisionCircles(pos2d, m.Radius+0.1, pos2D(m.game.player.Pos), m.game.player.Radius+0.1)
+
 	// Player <-> monster interactions
-	if rl.CheckCollisionCircles(pos2d, m.Radius+0.1, pos2D(m.game.player.Pos), m.game.player.Radius+0.1) { // slightly extending the radiuses to get punch range
-		// if player is punching the monster, it dies (if not already dead)
-		if m.game.player.Punching && !m.Dead && isPointTargeted(m.game.Camera, m.Pos) {
-			m.Dead = true
-			m.animIndex = 1 // Die
-			m.animCurrentFrame = 0
-		}
+	if isCloseToPlayer { // slightly extending the radiuses to get punch range
+		// Rotating into player's direction
+		m.Rotation = m.initialRotation + rl.Vector2LineAngle(pos2d, pos2D(m.game.player.Pos))
+		m.Model.Transform = rl.MatrixRotateY(m.Rotation)
 	}
+	m.getPunched(isCloseToPlayer, dt)
+	if m.Dead { // For now, it can only die after being punched - we opt out to avoid starting new actions
+		return
+	}
+	m.punch(isCloseToPlayer, dt)
+}
+
+func (m *Monster) isReadyToMove(dt float32) bool {
+	return !m.Punching // Add other actions forbidding to move here
+}
+
+func (m *Monster) getPunched(isCloseToPlayer bool, dt float32) {
+	if !isCloseToPlayer {
+		return
+	}
+	// if player is punching the monster, it dies
+	if m.game.player.Punching && isPointTargeted(m.game.Camera, m.Pos) {
+		m.Dead = true
+		m.animIndex = 1 // Die
+		m.animCurrentFrame = 0
+		return
+	}
+}
+
+func (m *Monster) punch(isCloseToPlayer bool, dt float32) {
+	if !isCloseToPlayer {
+		if m.Punching {
+			m.stopPunching(dt)
+		}
+		return
+	}
+	if !m.Punching {
+		r := m.randFloat64()
+		if float64(m.punchChance*dt/60) < r { // We divide the chance by the number of fps to get the real chance per second
+			// Not punching this time, try again in the next frame
+			return
+		}
+		// Start punching
+		m.startPunching(dt)
+	}
+
+	// Is punching: still punch until the end of the animation
+	m.animIndex = 5
+
+	animPlaying := m.anims[m.animIndex]
+	if m.animCurrentFrame >= int(animPlaying.KeyframeCount)-1 {
+		m.stopPunching(dt)
+	}
+}
+
+func (m *Monster) startPunching(dt float32) {
+	m.Punching = true
+	m.animIndex = 5
+	m.animCurrentFrame = 0
+}
+
+func (m *Monster) stopPunching(dt float32) {
+	m.Punching = false
+	m.animIndex = 0
+	m.animCurrentFrame = 0
 }
 
 func (m *Monster) PathClear(pos2d rl.Vector2) bool {

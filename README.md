@@ -58,7 +58,7 @@ go run .
   - [x] Load assets outside game logic (for assets to be re-usable)
   - [x] Make interfaces for inputs and camera to be able to unit test
   - [x] Unit tests
-- [ ] Monster punch
+- [x] Monster punch
 - [ ] Player die & restart
 - [ ] User interface
 - [ ] Terrain procedural generation

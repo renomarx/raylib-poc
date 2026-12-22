@@ -87,7 +87,7 @@ func TestMonsterUpdate(t *testing.T) {
 		assert.Equal(t, false, monster.Dead)
 	})
 
-	t.Run("dancing_closed_to_the_player", func(t *testing.T) {
+	t.Run("dancing_close_to_the_player", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
 		cameraMock := NewMockCamera(ctrl)
@@ -103,6 +103,7 @@ func TestMonsterUpdate(t *testing.T) {
 		monster := NewMonster(monsterPos, 0)
 		animatorMock := NewMockAnimator(ctrl)
 		monster.animator = animatorMock
+		monster.randFloat64 = func() float64 { return 1 } // 0% probability of monster punching
 
 		monster.anims = []rl.ModelAnimation{
 			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
@@ -185,6 +186,7 @@ func TestMonsterUpdate(t *testing.T) {
 		monster := NewMonster(monsterPos, 0)
 		animatorMock := NewMockAnimator(ctrl)
 		monster.animator = animatorMock
+		monster.randFloat64 = func() float64 { return 1 } // 0% probability of monster punching
 
 		monster.anims = []rl.ModelAnimation{
 			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
@@ -204,6 +206,45 @@ func TestMonsterUpdate(t *testing.T) {
 		cameraMock.EXPECT().GetTarget().Return(pos).AnyTimes()
 
 		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[0], float32(1)) // Dancing
+
+		monster.Update(dt)
+
+		assert.Equal(t, monsterPos, monster.Pos) // should not have moved
+		assert.Equal(t, false, monster.Dead)
+	})
+
+	t.Run("punching_close_to_the_player", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		cameraMock := NewMockCamera(ctrl)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraMock, m)
+
+		pos := rl.NewVector3(0, 1.2, 0)
+		player := NewPlayer(pos)
+		game.SetPlayer(player)
+
+		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
+		monster := NewMonster(monsterPos, 0)
+		animatorMock := NewMockAnimator(ctrl)
+		monster.animator = animatorMock
+		monster.randFloat64 = func() float64 { return 0 } // 100% probability of punching
+
+		monster.anims = []rl.ModelAnimation{
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'d', 'y', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'u', 'n', 'k', 'n', 'o', 'w', 'n'}},
+			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
+			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
+		}
+		game.AddMonster(monster)
+
+		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
+
+		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[5], float32(1)) // Punching
 
 		monster.Update(dt)
 
