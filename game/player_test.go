@@ -436,4 +436,34 @@ func TestPlayerUpdate(t *testing.T) {
 			assert.Equal(t, false, player.Jumping)
 		})
 	})
+
+	t.Run("takes_damages_and_dies", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		animatorMock := NewMockAnimator(ctrl)
+		pos := rl.NewVector3(0, 1.2, 0)
+		player := NewPlayer(pos)
+		player.animator = animatorMock
+		player.deathAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
+
+		cameraMock := NewMockCamera(ctrl)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraMock, m)
+		game.SetPlayer(player)
+
+		monsterPos := rl.NewVector3(0, 1.2, 1.6)
+		monster := NewMonster(monsterPos, 0)
+		game.AddMonster(monster)
+
+		// The player takes the damage before it updates
+		player.TakesDamage(dt)
+		assert.Equal(t, true, player.Dead)
+		assert.Equal(t, 0, player.animCurrentFrame)
+
+		// Then, at player update, only the death animation should play
+		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.deathAnim[1], float32(1)).Times(1)
+		player.Update(dt)
+		assert.Equal(t, true, player.Dead)
+	})
 }

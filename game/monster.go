@@ -147,6 +147,12 @@ func (m *Monster) punch(isCloseToPlayer bool, dt float32) {
 	m.animIndex = 5
 
 	animPlaying := m.anims[m.animIndex]
+
+	// TODO: we should not use animations index in physical logic,
+	// but instead base the animation index on physical logic
+	if m.animCurrentFrame == (int(animPlaying.KeyframeCount)-1)/2 { // around the time when the punch is at its maximum
+		m.game.player.TakesDamage(dt)
+	}
 	if m.animCurrentFrame >= int(animPlaying.KeyframeCount)-1 {
 		m.stopPunching(dt)
 	}

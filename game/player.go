@@ -36,6 +36,7 @@ type Player struct {
 	punchAnim        []rl.ModelAnimation
 	idleAnim         []rl.ModelAnimation
 	jumpAnim         []rl.ModelAnimation
+	deathAnim        []rl.ModelAnimation
 }
 
 func NewPlayer(pos rl.Vector3) *Player {
@@ -63,14 +64,22 @@ func (p *Player) Load() {
 	p.punchAnim = assets.LoadModelAnimations("art/characters/animations/punch.glb")
 	p.idleAnim = assets.LoadModelAnimations("art/characters/animations/idle.glb")
 	p.jumpAnim = assets.LoadModelAnimations("art/characters/animations/jump.glb")
+	p.deathAnim = assets.LoadModelAnimations("art/characters/animations/death.glb")
 }
 
 func (p *Player) Update(dt float32) {
+	p.updatePhysical(dt)
+	p.updateAnimations(dt)
+}
+
+func (p *Player) updatePhysical(dt float32) {
+	if p.Dead {
+		return
+	}
 	p.move(dt)
 	p.run(dt)
 	p.punch(dt)
 	p.jump(dt)
-	p.updateAnimations(dt)
 }
 
 func (p *Player) move(dt float32) {
@@ -160,6 +169,14 @@ func (p *Player) punch(dt float32) {
 	p.Punching = p.game.Input.IsKeyDown(KeyPunch)
 }
 
+func (p *Player) TakesDamage(dt float32) { // TODO: add damages and health instead of instantaneously die
+	if p.Dead {
+		return
+	}
+	p.Dead = true
+	p.animCurrentFrame = 0
+}
+
 func (p *Player) jump(dt float32) {
 	if p.game.Input.IsKeyPressed(KeyJump) && !p.Jumping {
 		p.jumpVelocity = jumpForce
@@ -188,6 +205,8 @@ func (p *Player) updateAnimations(dt float32) {
 	// Animations
 	animPlaying := p.idleAnim
 	switch {
+	case p.Dead:
+		animPlaying = p.deathAnim
 	case p.Jumping: // must be before running in case of jumping and moving at the same time
 		animPlaying = p.jumpAnim
 	case p.Running:
@@ -197,7 +216,12 @@ func (p *Player) updateAnimations(dt float32) {
 	}
 	// With kenney assets, animations run on index 1
 	currentAnim := animPlaying[1]
-	p.animCurrentFrame = (p.animCurrentFrame + 1) % int(currentAnim.KeyframeCount)
+	switch {
+	case p.Dead:
+		p.animCurrentFrame = min(p.animCurrentFrame+1, int(currentAnim.KeyframeCount)-2) // plays the animation to the end, no repeat
+	default:
+		p.animCurrentFrame = (p.animCurrentFrame + 1) % int(currentAnim.KeyframeCount)
+	}
 	p.animator.UpdateModelAnimation(p.Model, currentAnim, float32(p.animCurrentFrame))
 }
 
@@ -208,4 +232,5 @@ func (p *Player) Unload() {
 	rl.UnloadModelAnimations(p.idleAnim)
 	rl.UnloadModelAnimations(p.punchAnim)
 	rl.UnloadModelAnimations(p.jumpAnim)
+	rl.UnloadModelAnimations(p.deathAnim)
 }
