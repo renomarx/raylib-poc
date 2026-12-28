@@ -15,7 +15,6 @@ func main() {
 	// GLOBALS
 	rl.InitWindow(screenWidth, screenHeight, "Killing dancing robots")
 	rl.SetTargetFPS(60) // Set our game to run at 60 frames-per-second
-	rl.DisableCursor()  // Locking the cursor to enable camera control with mouse
 
 	// Define the camera to look into our 3d world
 	camera := &rl.Camera{}

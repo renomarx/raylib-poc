@@ -60,7 +60,7 @@ go run .
   - [x] Unit tests
 - [x] Monster punch
 - [x] Player die & restart
-- [ ] User interface
+- [x] User interface
 - [ ] Terrain procedural generation
 - [ ] Collisions framework
 - [ ] Inventory & grabbing consumables

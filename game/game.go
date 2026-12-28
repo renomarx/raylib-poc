@@ -6,8 +6,10 @@ import (
 )
 
 type Game struct {
-	Input  Input
-	Camera Camera
+	Input    Input
+	Running  bool
+	Launched bool
+	Camera   Camera
 
 	mmap     Map
 	player   *Player
@@ -56,6 +58,8 @@ func (g *Game) Restart(camera *rl.Camera) {
 	g.Unload()
 	g.reset()
 	g.Load(camera)
+	g.Running = true
+	g.Launched = true
 }
 
 func (g *Game) reset() {
@@ -89,6 +93,12 @@ func (g *Game) GetMonsters() []*Monster {
 }
 
 func (g *Game) Update(dt float32) {
+	if g.Input.IsKeyPressed(KeyToggleMenu) {
+		g.Running = !g.Running
+	}
+	if !g.Running {
+		return
+	}
 	g.player.Update(dt)
 	for _, monster := range g.monsters {
 		monster.Update(dt)

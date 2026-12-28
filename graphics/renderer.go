@@ -1,15 +1,31 @@
 package graphics
 
 import (
-	"fmt"
-
-	gui "github.com/gen2brain/raylib-go/raygui"
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game"
 )
 
 func Draw(g *game.Game, camera *rl.Camera) {
 	rl.BeginDrawing()
+
+	switch {
+	case g.Running && g.GetPlayer().Dead:
+		drawRestartButton(g, camera)
+	case g.Running:
+		drawGame(g, camera)
+	default:
+		drawMenu(g, camera)
+	}
+
+	rl.DrawFPS(10, 10)
+
+	rl.EndDrawing()
+}
+
+func drawGame(g *game.Game, camera *rl.Camera) {
+	if !rl.IsCursorHidden() {
+		rl.DisableCursor() // Locking the cursor to enable camera control with mouse
+	}
 	rl.ClearBackground(rl.RayWhite)
 	rl.BeginMode3D(*camera)
 
@@ -26,22 +42,6 @@ func Draw(g *game.Game, camera *rl.Camera) {
 	case *game.BasicMap:
 		drawBasicMinimap(m, g.GetPlayer())
 	}
-
-	rl.DrawFPS(10, 10)
-
-	if g.GetPlayer().Dead {
-		if rl.IsCursorHidden() {
-			rl.EnableCursor()
-		}
-		rl.ClearBackground(rl.Black)
-		if gui.Button(rl.NewRectangle(50, 150, 100, 40), "Restart") != 0 {
-			fmt.Println("Restart")
-			g.Restart(camera)
-			rl.DisableCursor()
-		}
-	}
-
-	rl.EndDrawing()
 }
 
 func drawBasicMap(m *game.BasicMap) {

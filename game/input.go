@@ -11,6 +11,8 @@ const (
 	KeyRight    Key = rl.KeyD
 	KeyPunch    Key = rl.KeyR
 	KeyJump     Key = rl.KeySpace
+
+	KeyToggleMenu Key = rl.KeyTab
 )
 
 type Input interface {
