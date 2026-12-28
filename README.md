@@ -59,7 +59,7 @@ go run .
   - [x] Make interfaces for inputs and camera to be able to unit test
   - [x] Unit tests
 - [x] Monster punch
-- [ ] Player die & restart
+- [x] Player die & restart
 - [ ] User interface
 - [ ] Terrain procedural generation
 - [ ] Collisions framework

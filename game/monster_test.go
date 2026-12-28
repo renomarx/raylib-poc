@@ -22,7 +22,7 @@ func TestMonsterUpdate(t *testing.T) {
 
 		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		monster := NewMonster(rl.NewVector3(-12, 1.2, 6), 0)
 		animatorMock := NewMockAnimator(ctrl)
@@ -37,7 +37,7 @@ func TestMonsterUpdate(t *testing.T) {
 			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
 			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
 		}
-		game.AddMonster(monster)
+		game.addMonster(monster)
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
@@ -59,7 +59,7 @@ func TestMonsterUpdate(t *testing.T) {
 
 		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		monster := NewMonster(rl.NewVector3(-12, 1.2, 6), 0)
 		animatorMock := NewMockAnimator(ctrl)
@@ -74,7 +74,7 @@ func TestMonsterUpdate(t *testing.T) {
 			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
 			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
 		}
-		game.AddMonster(monster)
+		game.addMonster(monster)
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).Times(4) // No obstacle between monster and player
 		m.EXPECT().IsClear(gomock.Any()).Return(false).AnyTimes()
@@ -97,7 +97,7 @@ func TestMonsterUpdate(t *testing.T) {
 
 		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
 		monster := NewMonster(monsterPos, 0)
@@ -114,7 +114,7 @@ func TestMonsterUpdate(t *testing.T) {
 			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
 			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
 		}
-		game.AddMonster(monster)
+		game.addMonster(monster)
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
@@ -137,7 +137,7 @@ func TestMonsterUpdate(t *testing.T) {
 		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
 		player.Punching = true
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
 		monster := NewMonster(monsterPos, 0)
@@ -153,7 +153,7 @@ func TestMonsterUpdate(t *testing.T) {
 			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
 			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
 		}
-		game.AddMonster(monster)
+		game.addMonster(monster)
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
@@ -180,7 +180,7 @@ func TestMonsterUpdate(t *testing.T) {
 		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
 		player.Punching = true
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
 		monster := NewMonster(monsterPos, 0)
@@ -197,7 +197,7 @@ func TestMonsterUpdate(t *testing.T) {
 			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
 			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
 		}
-		game.AddMonster(monster)
+		game.addMonster(monster)
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
@@ -223,7 +223,7 @@ func TestMonsterUpdate(t *testing.T) {
 
 		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
 		monster := NewMonster(monsterPos, 0)
@@ -240,7 +240,7 @@ func TestMonsterUpdate(t *testing.T) {
 			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
 			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
 		}
-		game.AddMonster(monster)
+		game.addMonster(monster)
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
@@ -263,7 +263,7 @@ func TestMonsterUpdate(t *testing.T) {
 
 		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
 		monster := NewMonster(monsterPos, 0)
@@ -282,7 +282,7 @@ func TestMonsterUpdate(t *testing.T) {
 			{KeyframeCount: 10, Name: [32]uint8{'p', 'u', 'n', 'c', 'h', 'i', 'n', 'g'}},
 			{KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n', 'n', 'i', 'n', 'g'}},
 		}
-		game.AddMonster(monster)
+		game.addMonster(monster)
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 

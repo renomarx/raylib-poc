@@ -18,28 +18,11 @@ func main() {
 	rl.DisableCursor()  // Locking the cursor to enable camera control with mouse
 
 	// Define the camera to look into our 3d world
-	camera := rl.Camera{}
-	camera.Position = rl.NewVector3(0, 1.2, 0)
-	camera.Target = rl.NewVector3(-0.8, 0.5, -0.8)
-	camera.Up = rl.NewVector3(0.0, 1.0, 0.0)
-	camera.Fovy = 75.0
-	camera.Projection = rl.CameraPerspective
+	camera := &rl.Camera{}
 
 	// GAME
-	g := game.NewGame(&camera)
-	m := game.NewBasicMap()
-	m.Load()
-	g.SetMap(m)
-
-	// PLAYER
-	player := game.NewPlayer(camera.Target)
-	player.Load()
-	g.SetPlayer(player)
-
-	// MONSTER
-	monster := game.NewMonster(rl.NewVector3(-14, 0, -6), float32(rl.Deg2rad*90))
-	monster.Load()
-	g.AddMonster(monster)
+	g := game.NewGame()
+	g.Load(camera)
 
 	//--------------------------------------------------------------------------------------
 
@@ -67,10 +50,7 @@ func main() {
 
 	// De-Initialization
 	//--------------------------------------------------------------------------------------
-
-	m.Unload()
-	monster.Unload()
-	player.Unload()
+	g.Unload()
 
 	rl.CloseWindow() // Close window and OpenGL context
 	//--------------------------------------------------------------------------------------

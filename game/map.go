@@ -11,6 +11,7 @@ import (
 type Map interface {
 	CheckCollision(player *Player) bool
 	IsClear(pos2d rl.Vector2) bool
+	Unload()
 }
 
 type BasicMap struct {

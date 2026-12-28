@@ -9,10 +9,10 @@ import (
 )
 
 func newTestGame(input Input, cam Camera, m Map) *Game {
-	game := NewGame(nil)
+	game := NewGame()
 	game.Input = input
 	game.Camera = cam
-	game.SetMap(m)
+	game.mmap = m
 
 	return game
 }
@@ -34,7 +34,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -65,7 +65,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -101,7 +101,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -137,7 +137,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -173,7 +173,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -188,7 +188,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
 
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		player.Update(dt)
 
@@ -211,7 +211,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -243,7 +243,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -278,7 +278,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -324,7 +324,7 @@ func TestPlayerUpdate(t *testing.T) {
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -364,11 +364,11 @@ func TestPlayerUpdate(t *testing.T) {
 			inputStub := &InputStub{}
 			m := NewMockMap(ctrl)
 			game := newTestGame(inputStub, cameraMock, m)
-			game.SetPlayer(player)
+			game.setPlayer(player)
 
 			monsterPos := rl.NewVector3(0, 1.2, 1.5) // just close enough to the right to collide with the player
 			monster := NewMonster(monsterPos, 0)
-			game.AddMonster(monster)
+			game.addMonster(monster)
 
 			cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 			cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -407,11 +407,11 @@ func TestPlayerUpdate(t *testing.T) {
 			inputStub := &InputStub{}
 			m := NewMockMap(ctrl)
 			game := newTestGame(inputStub, cameraMock, m)
-			game.SetPlayer(player)
+			game.setPlayer(player)
 
 			monsterPos := rl.NewVector3(0, 1.2, 1.7) // too far to the right to collide with the player
 			monster := NewMonster(monsterPos, 0)
-			game.AddMonster(monster)
+			game.addMonster(monster)
 
 			cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
 			cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
@@ -426,7 +426,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
 
-			game.SetPlayer(player)
+			game.setPlayer(player)
 
 			player.Update(dt)
 
@@ -450,11 +450,11 @@ func TestPlayerUpdate(t *testing.T) {
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
-		game.SetPlayer(player)
+		game.setPlayer(player)
 
 		monsterPos := rl.NewVector3(0, 1.2, 1.6)
 		monster := NewMonster(monsterPos, 0)
-		game.AddMonster(monster)
+		game.addMonster(monster)
 
 		// The player takes the damage before it updates
 		player.TakesDamage(dt)

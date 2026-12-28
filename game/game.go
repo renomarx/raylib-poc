@@ -2,6 +2,7 @@ package game
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/renomarx/raylib-poc/game/assets"
 )
 
 type Game struct {
@@ -13,14 +14,55 @@ type Game struct {
 	monsters []*Monster
 }
 
-func NewGame(camera *rl.Camera) *Game {
+func NewGame() *Game {
 	return &Game{
-		Input:  &RawInput{},
-		Camera: RawCamera{Camera: camera},
+		Input: &RawInput{},
 	}
 }
 
-func (g *Game) SetPlayer(p *Player) {
+func (g *Game) Load(camera *rl.Camera) {
+	camera.Position = rl.NewVector3(0, 1.2, 0)
+	camera.Target = rl.NewVector3(-0.8, 0.5, -0.8)
+	camera.Up = rl.NewVector3(0.0, 1.0, 0.0)
+	camera.Fovy = 75.0
+	camera.Projection = rl.CameraPerspective
+	g.Camera = RawCamera{Camera: camera}
+
+	m := NewBasicMap()
+	m.Load()
+	g.setMap(m)
+
+	// PLAYER
+	player := NewPlayer(camera.Target)
+	player.Load()
+	g.setPlayer(player)
+
+	// MONSTER
+	monster := NewMonster(rl.NewVector3(-14, 0, -6), float32(rl.Deg2rad*90))
+	monster.Load()
+	g.addMonster(monster)
+}
+
+func (g *Game) Unload() {
+	g.mmap.Unload()
+	for _, m := range g.monsters {
+		m.Unload()
+	}
+	g.player.Unload()
+	assets.Reset()
+}
+
+func (g *Game) Restart(camera *rl.Camera) {
+	g.Unload()
+	g.reset()
+	g.Load(camera)
+}
+
+func (g *Game) reset() {
+	*g = *NewGame()
+}
+
+func (g *Game) setPlayer(p *Player) {
 	p.game = g
 	g.player = p
 }
@@ -29,7 +71,7 @@ func (g *Game) GetPlayer() *Player {
 	return g.player
 }
 
-func (g *Game) SetMap(m Map) {
+func (g *Game) setMap(m Map) {
 	g.mmap = m
 }
 
@@ -37,7 +79,7 @@ func (g *Game) GetMap() Map {
 	return g.mmap
 }
 
-func (g *Game) AddMonster(m *Monster) {
+func (g *Game) addMonster(m *Monster) {
 	m.game = g
 	g.monsters = append(g.monsters, m)
 }

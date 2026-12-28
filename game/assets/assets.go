@@ -1,10 +1,15 @@
+// assets package: used to load assets once (with cache). BUGGY
+//
+// TODO: refacto this package because:
+//   - assets loaded cannot be unloaded properly (just use rl.UnLoad..., generating seg faults if loaded again)
+//   - Reset function do not unload remaining assets, staying in VRAM until the program dies
+//   - Not concurrent-safe !
 package assets
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// Not concurrent-safe !
 var (
 	models          map[string]rl.Model
 	modelAnimations map[string][]rl.ModelAnimation
@@ -13,10 +18,19 @@ var (
 )
 
 func init() {
+	_init()
+}
+
+func _init() {
 	models = make(map[string]rl.Model)
 	modelAnimations = make(map[string][]rl.ModelAnimation)
 	textures = make(map[string]rl.Texture2D)
 	images = make(map[string]*rl.Image)
+}
+
+// Clear all caches (do not unload assets)
+func Reset() {
+	_init()
 }
 
 // LoadModel - Load model from files (meshes and materials), with cache
