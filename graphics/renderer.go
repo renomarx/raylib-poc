@@ -42,7 +42,9 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 
 	switch m := g.GetMap().(type) {
 	case *game.BasicMap:
-		drawBasicMinimap(m, g.GetPlayer())
+		drawBasicMinimap(m)
+	case *game.MapPerlinNoise:
+		drawMinimapPerlinNoise(m)
 	}
 }
 
@@ -68,9 +70,24 @@ func drawMonster(monster *game.Monster) {
 	rl.DrawModel(monster.Model, monster.Pos, 0.2, rl.White) // Draw robot monster
 }
 
-func drawBasicMinimap(m *game.BasicMap, player *game.Player) {
+func drawBasicMinimap(m *game.BasicMap) {
 	rl.DrawTextureEx(m.Cubicmap, rl.NewVector2(float32(rl.GetScreenWidth())-float32(m.Cubicmap.Width)*4.0-20, 20.0), 0.0, 4.0, rl.White)
 	rl.DrawRectangleLines(int32(rl.GetScreenWidth())-m.Cubicmap.Width*4-20, 20, m.Cubicmap.Width*4, m.Cubicmap.Height*4, rl.Green)
 	// Draw player position radar
 	rl.DrawRectangle(int32(rl.GetScreenWidth()-int(m.Cubicmap.Width*4)-20+(m.PlayerCellX*4)), int32(20+m.PlayerCellY*4), 4, 4, rl.Red)
+}
+
+func drawMinimapPerlinNoise(m *game.MapPerlinNoise) {
+	scale := float32(0.5)
+	minimapWidth := float32(m.Texture.Width) * scale
+	minimapPosX := rl.GetScreenWidth() - int(minimapWidth) - 20
+	minimapHeight := float32(m.Texture.Height) * scale
+	playerX := float32(m.PlayerCellX) * scale
+	playerY := float32(m.PlayerCellY) * scale
+	playerRadarSize := int32(4)
+
+	rl.DrawTextureEx(m.Texture, rl.NewVector2(float32(minimapPosX), 20.0), 0.0, scale, rl.White)
+	rl.DrawRectangleLines(int32(minimapPosX), 20, int32(minimapWidth), int32(minimapHeight), rl.Black)
+	// Draw player position radar
+	rl.DrawRectangle(int32(minimapPosX)+int32(playerX)*playerRadarSize, 20+int32(playerY)*playerRadarSize, playerRadarSize, playerRadarSize, rl.Red)
 }

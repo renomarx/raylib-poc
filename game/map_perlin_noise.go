@@ -12,11 +12,11 @@ type MapPerlinNoise struct {
 
 	// 3D objects
 	Model   rl.Model
-	texture rl.Texture2D
+	Texture rl.Texture2D
 
 	// 2D
 	ColoredImg               *rl.Image
-	PlayerCellX, PlayerCellY int
+	PlayerCellX, PlayerCellY int32
 
 	// perliin noise algorithm
 	width, depth     int
@@ -47,8 +47,8 @@ func (m *MapPerlinNoise) CheckCollision(player *Player) bool {
 	playerPos2 := rl.NewVector2(player.Pos.X, player.Pos.Z)
 
 	// Check player collision (we simplify to 2D collision detection)
-	m.PlayerCellX = (int)(playerPos2.X - m.Position.X + 0.5)
-	m.PlayerCellY = (int)(playerPos2.Y - m.Position.Z + 0.5)
+	m.PlayerCellX = (int32)(playerPos2.X - m.Position.X + 0.5)
+	m.PlayerCellY = (int32)(playerPos2.Y - m.Position.Z + 0.5)
 
 	// TODO
 
@@ -62,7 +62,7 @@ func (m *MapPerlinNoise) IsClear(pos2d rl.Vector2) bool {
 
 func (m *MapPerlinNoise) Unload() {
 	rl.UnloadImage(m.ColoredImg)
-	rl.UnloadTexture(m.texture)
+	rl.UnloadTexture(m.Texture)
 	rl.UnloadModel(m.Model)
 }
 
@@ -84,8 +84,8 @@ func (m *MapPerlinNoise) generatePerlinNoise() {
 	mesh := rl.GenMeshHeightmap(*heightImg, m.Size)
 	m.Model = rl.LoadModelFromMesh(mesh)
 
-	m.texture = rl.LoadTextureFromImage(m.ColoredImg)
-	rl.SetMaterialTexture(m.Model.Materials, rl.MapDiffuse, m.texture)
+	m.Texture = rl.LoadTextureFromImage(m.ColoredImg)
+	rl.SetMaterialTexture(m.Model.Materials, rl.MapDiffuse, m.Texture)
 }
 
 // flattenWater clamps all heightmap pixels below seaLevel to seaLevel.
