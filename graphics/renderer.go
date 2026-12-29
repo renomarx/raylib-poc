@@ -30,7 +30,7 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 	rl.BeginMode3D(*camera)
 
 	switch m := g.GetMap().(type) {
-	case *game.BasicMap:
+	case *game.MapBasic:
 		drawBasicMap(m)
 	case *game.MapPerlinNoise:
 		drawMapPerlinNoise(m)
@@ -41,14 +41,14 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 	rl.EndMode3D()
 
 	switch m := g.GetMap().(type) {
-	case *game.BasicMap:
+	case *game.MapBasic:
 		drawBasicMinimap(m)
 	case *game.MapPerlinNoise:
 		drawMinimapPerlinNoise(m)
 	}
 }
 
-func drawBasicMap(m *game.BasicMap) {
+func drawBasicMap(m *game.MapBasic) {
 	rl.DrawModel(m.Model, m.Position, 1.0, rl.White) // Draw maze map
 }
 
@@ -70,7 +70,7 @@ func drawMonster(monster *game.Monster) {
 	rl.DrawModel(monster.Model, monster.Pos, 0.2, rl.White) // Draw robot monster
 }
 
-func drawBasicMinimap(m *game.BasicMap) {
+func drawBasicMinimap(m *game.MapBasic) {
 	rl.DrawTextureEx(m.Cubicmap, rl.NewVector2(float32(rl.GetScreenWidth())-float32(m.Cubicmap.Width)*4.0-20, 20.0), 0.0, 4.0, rl.White)
 	rl.DrawRectangleLines(int32(rl.GetScreenWidth())-m.Cubicmap.Width*4-20, 20, m.Cubicmap.Width*4, m.Cubicmap.Height*4, rl.Green)
 	// Draw player position radar

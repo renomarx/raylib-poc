@@ -23,8 +23,6 @@ func NewGame() *Game {
 }
 
 func (g *Game) Load(camera *rl.Camera) {
-	camera.Position = rl.NewVector3(0, 1.2, 0)
-	camera.Target = rl.NewVector3(-0.8, 0.5, -0.8)
 	camera.Up = rl.NewVector3(0.0, 1.0, 0.0)
 	camera.Fovy = 75.0
 	camera.Projection = rl.CameraPerspective
@@ -32,19 +30,25 @@ func (g *Game) Load(camera *rl.Camera) {
 
 	// MAP WORLD
 	// m := NewBasicMap()
-	// Center the terrain around (0, 0, 0)
 	terrainSize := rl.NewVector3(64.0, 16.0, 64.0)
-	m := NewMapPerlinNoise(terrainSize, rl.NewVector3(-terrainSize.X/2, 0, -terrainSize.Z/2))
+	m := NewMapPerlinNoise(terrainSize)
 	m.Load()
 	g.setMap(m)
 
 	// PLAYER
+	playerInitialPos := m.getRandomValidPosition()
+	playerInitialPos.Y += 0.5
+	cameraInitalPos := playerInitialPos.Add(rl.Vector3{X: 0.8, Y: 0.7, Z: 0.8})
+	// camera.Position = rl.NewVector3(0, 1.2, 0)
+	// camera.Target = rl.NewVector3(-0.8, 0.5, -0.8)
+	camera.Position = cameraInitalPos
+	camera.Target = playerInitialPos
 	player := NewPlayer(camera.Target)
 	player.Load()
 	g.setPlayer(player)
 
 	// MONSTER
-	monster := NewMonster(rl.NewVector3(-14, 0, -6), float32(rl.Deg2rad*90))
+	monster := NewMonster(m.getRandomValidPosition(), float32(rl.Deg2rad*90))
 	monster.Load()
 	g.addMonster(monster)
 }

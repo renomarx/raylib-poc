@@ -15,6 +15,7 @@ type MapPerlinNoise struct {
 	Texture rl.Texture2D
 
 	// 2D
+	heightImg                *rl.Image
 	ColoredImg               *rl.Image
 	PlayerCellX, PlayerCellY int32
 
@@ -22,19 +23,19 @@ type MapPerlinNoise struct {
 	width, depth     int
 	offsetX, offsetY int
 	scale            float32
-	waterLevel       uint8
+	seaLevel         uint8
 }
 
-func NewMapPerlinNoise(size, pos rl.Vector3) *MapPerlinNoise {
+func NewMapPerlinNoise(terrainSize rl.Vector3) *MapPerlinNoise {
 	return &MapPerlinNoise{
-		Position:   pos,
-		Size:       size,
-		width:      256,
-		depth:      256,
-		offsetX:    rand.IntN(10000),
-		offsetY:    rand.IntN(10000),
-		scale:      4.0,
-		waterLevel: 75,
+		Size:     terrainSize,
+		Position: rl.NewVector3(-terrainSize.X/2, 0, -terrainSize.Z/2), // Center the terrain around (0, 0, 0)
+		width:    256,
+		depth:    256,
+		offsetX:  rand.IntN(10000),
+		offsetY:  rand.IntN(10000),
+		scale:    4.0,
+		seaLevel: 75,
 	}
 }
 
@@ -61,27 +62,41 @@ func (m *MapPerlinNoise) IsClear(pos2d rl.Vector2) bool {
 }
 
 func (m *MapPerlinNoise) Unload() {
+	rl.UnloadImage(m.heightImg)
 	rl.UnloadImage(m.ColoredImg)
 	rl.UnloadTexture(m.Texture)
 	rl.UnloadModel(m.Model)
 }
 
+func (m *MapPerlinNoise) getRandomValidPosition() rl.Vector3 {
+	// TODO: fix that
+	randomX := float32(rand.IntN(int(m.heightImg.Width)))
+	randomZ := float32(rand.IntN(int(m.heightImg.Height)))
+	elevation := m.getElevation(int32(randomX), int32(randomZ))
+	correspondingY := float32(elevation)
+
+	x := randomX * m.Size.X / float32(m.heightImg.Width)
+	z := randomZ * m.Size.Z / float32(m.heightImg.Height)
+	y := correspondingY * m.Size.Y / 256
+
+	return rl.Vector3Add(rl.Vector3{X: x, Y: y, Z: z}, m.Position)
+}
+
 // generatePerlinNoise generates a perlin noise image and the corresponding terrain using levels of grey
 func (m *MapPerlinNoise) generatePerlinNoise() {
-	heightImg := rl.GenImagePerlinNoise(m.width, m.depth, m.offsetX, m.offsetY, m.scale)
-	defer rl.UnloadImage(heightImg)
+	m.heightImg = rl.GenImagePerlinNoise(m.width, m.depth, m.offsetX, m.offsetY, m.scale)
 
 	// 0. Gaussian blur softens 8-bit height steps into smooth rolling curves
-	rl.ImageBlurGaussian(heightImg, 1)
+	rl.ImageBlurGaussian(m.heightImg, 1)
 
 	// 1. Paint biome colors BEFORE flattening so deep vs. shallow water keeps its gradient
-	m.ColoredImg = m.createBiomeTextureImage(heightImg)
+	m.ColoredImg = m.createBiomeTextureImage()
 
 	// 2. Flatten all pixels below waterLevel so the ocean surface is completely level
-	m.flattenWater(heightImg, m.waterLevel)
+	m.flattenWater()
 
 	// 3. Build mesh from the flattened heightmap
-	mesh := rl.GenMeshHeightmap(*heightImg, m.Size)
+	mesh := rl.GenMeshHeightmap(*m.heightImg, m.Size)
 	m.Model = rl.LoadModelFromMesh(mesh)
 
 	m.Texture = rl.LoadTextureFromImage(m.ColoredImg)
@@ -89,35 +104,35 @@ func (m *MapPerlinNoise) generatePerlinNoise() {
 }
 
 // flattenWater clamps all heightmap pixels below seaLevel to seaLevel.
-func (m *MapPerlinNoise) flattenWater(heightImg *rl.Image, seaLevel uint8) {
-	w := int(heightImg.Width)
-	h := int(heightImg.Height)
-	flatCol := rl.NewColor(seaLevel, seaLevel, seaLevel, 255)
+func (m *MapPerlinNoise) flattenWater() {
+	w := int(m.heightImg.Width)
+	h := int(m.heightImg.Height)
+	flatCol := rl.NewColor(m.seaLevel, m.seaLevel, m.seaLevel, 255)
 
 	for y := 0; y < h; y++ {
 		for x := 0; x < w; x++ {
-			if rl.GetImageColor(*heightImg, int32(x), int32(y)).R < seaLevel {
-				rl.ImageDrawPixel(heightImg, int32(x), int32(y), flatCol)
+			if rl.GetImageColor(*m.heightImg, int32(x), int32(y)).R < m.seaLevel {
+				rl.ImageDrawPixel(m.heightImg, int32(x), int32(y), flatCol)
 			}
 		}
 	}
 }
 
 // createBiomeTextureImage maps grayscale height (0..255) to terrain colors.
-func (m *MapPerlinNoise) createBiomeTextureImage(heightImg *rl.Image) *rl.Image {
-	w := int(heightImg.Width)
-	h := int(heightImg.Height)
+func (m *MapPerlinNoise) createBiomeTextureImage() *rl.Image {
+	w := int(m.heightImg.Width)
+	h := int(m.heightImg.Height)
 	colImg := rl.GenImageColor(w, h, rl.White)
 
 	for y := 0; y < h; y++ {
 		for x := 0; x < w; x++ {
-			elevation := rl.GetImageColor(*heightImg, int32(x), int32(y)).R
+			elevation := m.getElevation(int32(x), int32(y))
 
 			var c rl.Color
 			switch {
 			case elevation < 45:
 				c = rl.NewColor(30, 85, 165, 255) // Deep Water
-			case elevation < m.waterLevel:
+			case elevation < m.seaLevel:
 				c = rl.NewColor(55, 130, 210, 255) // Shallow Coastal Water
 			case elevation < 92:
 				c = rl.NewColor(215, 200, 145, 255) // Sand
@@ -132,4 +147,8 @@ func (m *MapPerlinNoise) createBiomeTextureImage(heightImg *rl.Image) *rl.Image 
 		}
 	}
 	return colImg
+}
+
+func (m *MapPerlinNoise) getElevation(x, y int32) uint8 {
+	return rl.GetImageColor(*m.heightImg, int32(x), int32(y)).R
 }

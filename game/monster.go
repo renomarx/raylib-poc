@@ -20,6 +20,7 @@ type Monster struct {
 	Dead        bool
 	Punching    bool
 	punchChance float32 // Percentage of chance, every second, that the monster punches the player when close to him
+	visionRange float32
 
 	// 3d objects
 	Model            rl.Model
@@ -38,6 +39,7 @@ func NewMonster(pos rl.Vector3, rot float32) *Monster {
 		animator:        &RawAnimator{},
 		punchChance:     15, // 15% chances of punching every second when close to the player
 		randFloat64:     rand.Float64,
+		visionRange:     10,
 	}
 }
 
@@ -76,7 +78,7 @@ func (m *Monster) ia(dt float32) {
 	}
 	pos2d := pos2D(m.Pos)
 
-	if m.isReadyToMove(dt) {
+	if m.isReadyToMove(dt) && m.isPlayerInSight() {
 		// Moving towards player
 		moveSpeed := 5.0 * dt
 		pathToPlayer := astar(pos2d, pos2D(m.game.player.Pos), m)
@@ -111,6 +113,11 @@ func (m *Monster) ia(dt float32) {
 
 func (m *Monster) isReadyToMove(dt float32) bool {
 	return !m.Punching // Add other actions forbidding to move here
+}
+
+func (m *Monster) isPlayerInSight() bool {
+	// TODO: check obstacles between the monster and the player, using raycast ?
+	return rl.Vector3Distance(m.Pos, m.game.player.Pos) < m.visionRange
 }
 
 func (m *Monster) getPunched(isCloseToPlayer bool, dt float32) {
