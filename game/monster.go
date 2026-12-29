@@ -94,6 +94,8 @@ func (m *Monster) ia(dt float32) {
 		} else {
 			m.animIndex = 0 // Dancing
 		}
+	} else {
+		m.animIndex = 0 // Dancing
 	}
 
 	isCloseToPlayer := rl.CheckCollisionCircles(pos2d, m.Radius+0.1, pos2D(m.game.player.Pos), m.game.player.Radius+0.1)
