@@ -20,11 +20,11 @@ func TestMonsterUpdate(t *testing.T) {
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraMock, m)
 
-		pos := rl.NewVector3(0, 1.2, 0)
+		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
 		game.setPlayer(player)
 
-		monster := NewMonster(rl.NewVector3(-6, 1.2, 6), 0)
+		monster := NewMonster(rl.NewVector3(-6, 0, 6), 0)
 		animatorMock := NewMockAnimator(ctrl)
 		monster.animator = animatorMock
 
@@ -39,13 +39,14 @@ func TestMonsterUpdate(t *testing.T) {
 		}
 		game.addMonster(monster)
 
-		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
+		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes()         // No obstacle between monster and player
+		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
 		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[6], float32(1)) // Running
 
 		monster.Update(dt)
 
-		assert.Equal(t, rl.NewVector3(-5.95, 1.2, 6), monster.Pos)
+		assert.Equal(t, rl.NewVector3(-5.95, 0, 6), monster.Pos)
 		assert.Equal(t, false, monster.Dead)
 	})
 

@@ -61,7 +61,8 @@ go run .
 - [x] Monster punch
 - [x] Player die & restart
 - [x] User interface
-- [ ] Terrain procedural generation
+- [x] Terrain procedural generation
+- [ ] Move the player, and the camera follows (instead of the current opposite)
 - [ ] Collisions framework
 - [ ] Add directionnal light
 - [ ] Inventory & grabbing consumables

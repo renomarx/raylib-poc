@@ -37,8 +37,7 @@ func (g *Game) Load(camera *rl.Camera) {
 
 	// PLAYER
 	playerInitialPos := m.getRandomValidPosition()
-	playerInitialPos.Y += 0.5
-	cameraInitalPos := playerInitialPos.Add(rl.Vector3{X: 0.8, Y: 0.7, Z: 0.8})
+	cameraInitalPos := playerInitialPos.Add(rl.Vector3{X: 0.8, Y: 1.2, Z: 0.8})
 	// camera.Position = rl.NewVector3(0, 1.2, 0)
 	// camera.Target = rl.NewVector3(-0.8, 0.5, -0.8)
 	camera.Position = cameraInitalPos

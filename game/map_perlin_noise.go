@@ -61,6 +61,15 @@ func (m *MapPerlinNoise) IsClear(pos2d rl.Vector2) bool {
 	return true
 }
 
+func (m *MapPerlinNoise) GetHeight(pos2d rl.Vector2) float32 {
+	cellX := (pos2d.X - m.Position.X) * float32(m.heightImg.Width) / m.Size.X
+	cellZ := (pos2d.Y - m.Position.Z) * float32(m.heightImg.Height) / m.Size.Z
+	elevation := m.getElevation(int32(cellX), int32(cellZ))
+	correspondingY := float32(elevation)
+
+	return correspondingY * m.Size.Y / 256
+}
+
 func (m *MapPerlinNoise) Unload() {
 	rl.UnloadImage(m.heightImg)
 	rl.UnloadImage(m.ColoredImg)
@@ -69,7 +78,6 @@ func (m *MapPerlinNoise) Unload() {
 }
 
 func (m *MapPerlinNoise) getRandomValidPosition() rl.Vector3 {
-	// TODO: fix that
 	randomX := float32(rand.IntN(int(m.heightImg.Width)))
 	randomZ := float32(rand.IntN(int(m.heightImg.Height)))
 	elevation := m.getElevation(int32(randomX), int32(randomZ))

@@ -48,6 +48,20 @@ func (mr *MockMapMockRecorder) CheckCollision(player interface{}) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CheckCollision", reflect.TypeOf((*MockMap)(nil).CheckCollision), player)
 }
 
+// GetHeight mocks base method.
+func (m *MockMap) GetHeight(pos2d raylib.Vector2) float32 {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetHeight", pos2d)
+	ret0, _ := ret[0].(float32)
+	return ret0
+}
+
+// GetHeight indicates an expected call of GetHeight.
+func (mr *MockMapMockRecorder) GetHeight(pos2d interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetHeight", reflect.TypeOf((*MockMap)(nil).GetHeight), pos2d)
+}
+
 // IsClear mocks base method.
 func (m *MockMap) IsClear(pos2d raylib.Vector2) bool {
 	m.ctrl.T.Helper()

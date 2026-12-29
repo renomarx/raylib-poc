@@ -108,6 +108,7 @@ func (p *Player) move(dt float32) {
 	if p.game.Input.IsKeyDown(KeyForward) {
 		// TODO: decorallate camera movements from the game logic,
 		// making it follow the player instead of the player following the camera
+		// TODO: adapt speed depending on terrain difficulty
 		p.game.Camera.MoveForward(moveSpeed, 1)
 	}
 	if p.game.Input.IsKeyDown(KeyBackward) {
@@ -126,10 +127,28 @@ func (p *Player) move(dt float32) {
 		p.game.Camera.MoveToTarget(-wheel * 2.0)
 	}
 
-	p.updatePosFromCamTarget(p.game.Camera.GetTarget())
+	pos2d := pos2D(p.Pos)
+	camTarget := p.game.Camera.GetTarget()
+	if !p.Jumping {
+		// getting new height level for new position on the map, and updating camera target with
+		oldY := camTarget.Y
+		newY := p.game.GetMap().GetHeight(pos2d)
+		if oldY != newY {
+			// p.game.Camera.MoveUp(newY - oldY)
+			camTarget.Y = newY
+			p.game.Camera.SetTarget(camTarget)
+			// updating the height level of the camera position to follow the player
+			yDiff := newY - oldY
+			camPos := p.game.Camera.GetPosition()
+			camPos.Y += yDiff
+			p.game.Camera.SetPosition(camPos)
+		}
+	}
+
+	p.updatePosFromCamTarget(camTarget)
 
 	// Player rotation
-	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.GetPosition().X, Y: p.game.Camera.GetPosition().Z}, pos2D(p.Pos))
+	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.GetPosition().X, Y: p.game.Camera.GetPosition().Z}, pos2d)
 	p.Model.Transform = rl.MatrixRotateY(playerRot)
 
 	p.checkCollisions(dt, oldCamPos, oldCamTarget)
@@ -158,7 +177,6 @@ func (p *Player) resetOldPos(oldCamPos, oldCamTarget rl.Vector3) {
 
 func (p *Player) updatePosFromCamTarget(camTarget rl.Vector3) {
 	p.Pos = camTarget
-	p.Pos.Y = p.Pos.Y - 0.5 // mid-size of the player
 }
 
 func (p *Player) run(dt float32) {
@@ -191,9 +209,11 @@ func (p *Player) jump(dt float32) {
 	p.Pos.Y += jumpDelta
 	p.jumpVelocity -= gravity * dt
 
-	if p.Pos.Y <= 0.0 {
-		jumpDelta = jumpDelta - p.Pos.Y
-		p.Pos.Y = 0.0
+	ground := p.game.GetMap().GetHeight(pos2D(p.Pos))
+
+	if p.Pos.Y <= ground {
+		jumpDelta = jumpDelta - (ground - p.Pos.Y)
+		p.Pos.Y = ground
 		p.jumpVelocity = 0.0
 		p.Jumping = false
 		p.animCurrentFrame = 0

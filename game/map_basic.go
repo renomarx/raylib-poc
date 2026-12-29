@@ -96,6 +96,11 @@ func (m *MapBasic) IsClear(pos2d rl.Vector2) bool {
 	return m.Pixels[y*int(m.Cubicmap.Width)+x].R != 255
 }
 
+func (m *MapBasic) GetHeight(pos2d rl.Vector2) float32 {
+	// Ground is always on 0-level
+	return 0
+}
+
 func (m *MapBasic) Unload() {
 	rl.UnloadTexture(m.Cubicmap) // Unload cubicmap texture
 	rl.UnloadTexture(m.texture)  // Unload map texture

@@ -88,7 +88,7 @@ func (m *Monster) ia(dt float32) {
 			m.Model.Transform = rl.MatrixRotateY(m.Rotation)
 			// Moving to direction
 			pos2d = pos2d.MoveTowards(pathToPlayer[1], moveSpeed)
-			m.Pos = rl.Vector3{X: pos2d.X, Y: m.Pos.Y, Z: pos2d.Y}
+			m.Pos = rl.Vector3{X: pos2d.X, Y: m.game.GetMap().GetHeight(pos2d), Z: pos2d.Y}
 			// Running
 			m.animIndex = 6 // Running
 		} else {
