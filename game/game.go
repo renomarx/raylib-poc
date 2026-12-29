@@ -30,7 +30,11 @@ func (g *Game) Load(camera *rl.Camera) {
 	camera.Projection = rl.CameraPerspective
 	g.Camera = RawCamera{Camera: camera}
 
-	m := NewBasicMap()
+	// MAP WORLD
+	// m := NewBasicMap()
+	// Center the terrain around (0, 0, 0)
+	terrainSize := rl.NewVector3(64.0, 16.0, 64.0)
+	m := NewMapPerlinNoise(terrainSize, rl.NewVector3(-terrainSize.X/2, 0, -terrainSize.Z/2))
 	m.Load()
 	g.setMap(m)
 

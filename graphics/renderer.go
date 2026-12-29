@@ -26,12 +26,14 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 	if !rl.IsCursorHidden() {
 		rl.DisableCursor() // Locking the cursor to enable camera control with mouse
 	}
-	rl.ClearBackground(rl.RayWhite)
+	rl.ClearBackground(rl.NewColor(140, 190, 240, 255))
 	rl.BeginMode3D(*camera)
 
 	switch m := g.GetMap().(type) {
 	case *game.BasicMap:
 		drawBasicMap(m)
+	case *game.MapPerlinNoise:
+		drawMapPerlinNoise(m)
 	}
 	drawPlayer(g.GetPlayer())
 	drawMonsters(g.GetMonsters())
@@ -45,6 +47,10 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 }
 
 func drawBasicMap(m *game.BasicMap) {
+	rl.DrawModel(m.Model, m.Position, 1.0, rl.White) // Draw maze map
+}
+
+func drawMapPerlinNoise(m *game.MapPerlinNoise) {
 	rl.DrawModel(m.Model, m.Position, 1.0, rl.White) // Draw maze map
 }
 

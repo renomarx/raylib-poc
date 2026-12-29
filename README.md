@@ -63,6 +63,7 @@ go run .
 - [x] User interface
 - [ ] Terrain procedural generation
 - [ ] Collisions framework
+- [ ] Add directionnal light
 - [ ] Inventory & grabbing consumables
 - [ ] Multiple monsters with random aparitions
 - [ ] Character progression
