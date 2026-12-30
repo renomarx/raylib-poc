@@ -14,10 +14,10 @@ const (
 
 type Player struct {
 	// world-related
-	Pos      rl.Vector3
-	Rotation float32
-	Radius   float32
-	game     *Game
+	Pos             rl.Vector3
+	initialRotation float32
+	Radius          float32
+	game            *Game
 
 	// attributes
 	Dead         bool
@@ -56,7 +56,7 @@ func (p *Player) Load() {
 	// 	rl.SetMaterialTexture(&materials[i], rl.MapDiffuse, playerTexture)
 	// }
 	p.Model.GetMaterials()[1].GetMap(rl.MapDiffuse).Texture = p.texture // Set map diffuse texture on index 1 of materials (specific to Kenney assets)
-	p.Rotation = float32(rl.Deg2rad * 90)
+	p.initialRotation = float32(rl.Deg2rad * 90)
 
 	// animations
 	p.animCurrentFrame = 0
@@ -148,7 +148,7 @@ func (p *Player) move(dt float32) {
 	p.updatePosFromCamTarget(camTarget)
 
 	// Player rotation
-	playerRot := p.Rotation + rl.Vector2LineAngle(rl.Vector2{X: p.game.Camera.GetPosition().X, Y: p.game.Camera.GetPosition().Z}, pos2d)
+	playerRot := p.initialRotation + rl.Vector2LineAngle(pos2D(p.game.Camera.GetPosition()), pos2d)
 	p.Model.Transform = rl.MatrixRotateY(playerRot)
 
 	p.checkCollisions(dt, oldCamPos, oldCamTarget)
