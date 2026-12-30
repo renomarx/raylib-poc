@@ -64,7 +64,7 @@ go run .
 - [x] Terrain procedural generation
 - [x] Refacto: simplify player & camera movements
 - [x] Add directionnal light
-- [ ] Trees & co, with collisions
+- [x] Trees & co, with collisions
 - [ ] Inventory & grabbing consumables
 - [ ] Multiple monsters with random aparitions
 - [ ] Character progression

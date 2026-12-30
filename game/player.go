@@ -245,7 +245,7 @@ func (p *Player) updateAnimations(dt float32) {
 
 func (p *Player) Unload() {
 	rl.UnloadTexture(p.texture) // Unload map texture
-	rl.UnloadModel(p.Model)     // Unload player model
+	assets.UnloadModel(p.Model) // Unload player model
 	rl.UnloadModelAnimations(p.runAnim)
 	rl.UnloadModelAnimations(p.idleAnim)
 	rl.UnloadModelAnimations(p.punchAnim)

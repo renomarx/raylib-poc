@@ -200,5 +200,6 @@ func (m *Monster) updateAnimations(dt float32) {
 }
 
 func (m *Monster) Unload() {
-	rl.UnloadModel(m.Model)
+	assets.UnloadModel(m.Model)
+	rl.UnloadModelAnimations(m.anims)
 }

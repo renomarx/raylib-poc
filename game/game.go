@@ -71,6 +71,10 @@ func (g *Game) Restart(camera *rl.Camera) {
 	g.Unload()
 	g.reset()
 	g.Load(camera)
+	g.Start()
+}
+
+func (g *Game) Start() {
 	g.Running = true
 	g.Launched = true
 }

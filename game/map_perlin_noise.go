@@ -1,6 +1,7 @@
 package game
 
 import (
+	"log"
 	"math"
 	"math/rand/v2"
 	"unsafe"
@@ -17,50 +18,77 @@ type MapPerlinNoise struct {
 	Texture rl.Texture2D
 
 	// 2D
-	heightImg                *rl.Image
-	ColoredImg               *rl.Image
-	PlayerCellX, PlayerCellY int32
+	heightImg  *rl.Image
+	ColoredImg *rl.Image
 
-	// perliin noise algorithm
+	// perlin noise algorithm
 	width, depth     int
 	offsetX, offsetY int
 	scale            float32
+	deepWaterLimit   uint8
 	seaLevel         uint8
+	sandLimit        uint8
+	grassLimit       uint8
+	rockLimit        uint8
+
+	// Objects on the world
+	Trees         map[CellCoord][]Tree
+	forestDensity int
+}
+
+type CellCoord struct {
+	X, Z int
 }
 
 func NewMapPerlinNoise(terrainSize rl.Vector3) *MapPerlinNoise {
 	return &MapPerlinNoise{
-		Size:     terrainSize,
-		Position: rl.NewVector3(-terrainSize.X/2, 0, -terrainSize.Z/2), // Center the terrain around (0, 0, 0)
-		width:    256,
-		depth:    256,
-		offsetX:  rand.IntN(10000),
-		offsetY:  rand.IntN(10000),
-		scale:    4.0,
-		seaLevel: 75,
+		Size:           terrainSize,
+		Position:       rl.NewVector3(-terrainSize.X/2, 0, -terrainSize.Z/2), // Center the terrain around (0, 0, 0)
+		width:          256,
+		depth:          256,
+		offsetX:        rand.IntN(10000),
+		offsetY:        rand.IntN(10000),
+		scale:          4.0,
+		deepWaterLimit: 45,
+		seaLevel:       75,
+		sandLimit:      92,
+		grassLimit:     165,
+		rockLimit:      210,
+		Trees:          make(map[CellCoord][]Tree),
+		forestDensity:  10,
 	}
 }
 
 func (m *MapPerlinNoise) Load(shader rl.Shader) {
 	m.generatePerlinNoise(shader)
+	m.generateTrees(shader)
 }
 
 func (m *MapPerlinNoise) CheckCollision(player *Player) bool {
-	// Calculating the 2d coords
-	playerPos2 := rl.NewVector2(player.Pos.X, player.Pos.Z)
-
 	// Check player collision (we simplify to 2D collision detection)
-	m.PlayerCellX = (int32)(playerPos2.X - m.Position.X + 0.5)
-	m.PlayerCellY = (int32)(playerPos2.Y - m.Position.Z + 0.5)
+	return m.checkCollision2D(pos2D(player.Pos), player.Radius)
+}
 
-	// TODO
+func (m *MapPerlinNoise) checkCollision2D(pos2d rl.Vector2, radius float32) bool {
+	cellCoord := CellCoord{
+		X: int(pos2d.X),
+		Z: int(pos2d.Y),
+	}
+	treesAround, exists := m.Trees[cellCoord]
+	if !exists {
+		return false
+	}
+	for _, tree := range treesAround {
+		if rl.CheckCollisionCircles(pos2D(tree.Pos), tree.Radius, pos2d, radius) {
+			return true
+		}
+	}
 
 	return false
 }
 
 func (m *MapPerlinNoise) IsClear(pos2d rl.Vector2) bool {
-	// TODO
-	return true
+	return !m.checkCollision2D(pos2d, 0.3) // arbitrary minimal radius
 }
 
 func (m *MapPerlinNoise) GetHeight(pos2d rl.Vector2) float32 {
@@ -77,6 +105,11 @@ func (m *MapPerlinNoise) Unload() {
 	rl.UnloadImage(m.ColoredImg)
 	rl.UnloadTexture(m.Texture)
 	rl.UnloadModel(m.Model)
+	for _, trees := range m.Trees {
+		for _, tree := range trees {
+			tree.Unload()
+		}
+	}
 }
 
 func (m *MapPerlinNoise) getRandomValidPosition() rl.Vector3 {
@@ -146,15 +179,15 @@ func (m *MapPerlinNoise) createBiomeTextureImage() *rl.Image {
 
 			var c rl.Color
 			switch {
-			case elevation < 45:
+			case elevation < m.deepWaterLimit:
 				c = rl.NewColor(30, 85, 165, 255) // Deep Water
 			case elevation < m.seaLevel:
 				c = rl.NewColor(55, 130, 210, 255) // Shallow Coastal Water
-			case elevation < 92:
+			case elevation < m.sandLimit:
 				c = rl.NewColor(215, 200, 145, 255) // Sand
-			case elevation < 165:
+			case elevation < m.grassLimit:
 				c = rl.NewColor(70, 150, 65, 255) // Grass
-			case elevation < 210:
+			case elevation < m.rockLimit:
 				c = rl.NewColor(115, 110, 105, 255) // Rock
 			default:
 				c = rl.NewColor(245, 248, 252, 255) // Snow
@@ -218,5 +251,29 @@ func smoothMeshNormals(mesh *rl.Mesh) {
 	if mesh.VboID != nil {
 		byteSize := count * 4 // 4 bytes per float32
 		rl.UpdateMeshBuffer(*mesh, 2, unsafe.Slice((*byte)(unsafe.Pointer(mesh.Normals)), byteSize), 0)
+	}
+}
+
+func (m *MapPerlinNoise) generateTrees(shader rl.Shader) {
+	treesGenerated := 0
+	// TODO: use Poisson Disk Sampling to generate a better repartition of trees ?
+	for treesGenerated < m.forestDensity {
+		pos := m.getRandomValidPosition()
+		elevation := uint8(pos.Y * 256 / m.Size.Y)
+		// eliminate if not grass land
+		if elevation >= m.grassLimit || elevation < m.sandLimit {
+			continue
+		}
+		// TODO: eliminate if a tree is already present too close: use cellCoord * 10 ?
+		tree := NewTree(pos)
+		tree.Load(shader)
+		cellCoord := CellCoord{
+			X: int(pos.X),
+			Z: int(pos.Z),
+		}
+		treesCell := m.Trees[cellCoord]
+		m.Trees[cellCoord] = append(treesCell, *tree)
+		log.Printf("tree generated on %v with elevation %v", pos, elevation)
+		treesGenerated++
 	}
 }

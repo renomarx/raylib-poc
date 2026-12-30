@@ -44,6 +44,14 @@ func LoadModel(filename string) rl.Model {
 	return model
 }
 
+// UnloadModel - Unload model (including meshes) from memory (RAM and/or VRAM)
+func UnloadModel(model rl.Model) {
+	// TODO: remove from cache
+	if rl.IsModelValid(model) {
+		rl.UnloadModel(model)
+	}
+}
+
 // LoadModelAnimations - Load model animations from file, with cache
 func LoadModelAnimations(filename string) []rl.ModelAnimation {
 	anims, exists := modelAnimations[filename]

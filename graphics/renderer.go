@@ -47,7 +47,7 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 	case *game.MapBasic:
 		drawBasicMinimap(m)
 	case *game.MapPerlinNoise:
-		drawMinimapPerlinNoise(m)
+		drawMinimapPerlinNoise(m, g.GetPlayer())
 	}
 }
 
@@ -57,6 +57,12 @@ func drawBasicMap(m *game.MapBasic) {
 
 func drawMapPerlinNoise(m *game.MapPerlinNoise) {
 	rl.DrawModel(m.Model, m.Position, 1.0, rl.White) // Draw maze map
+	// Draw trees
+	for _, trees := range m.Trees {
+		for _, tree := range trees {
+			rl.DrawModel(tree.Model, tree.Pos, 1, rl.White)
+		}
+	}
 }
 
 func drawPlayer(player *game.Player) {
@@ -80,13 +86,16 @@ func drawBasicMinimap(m *game.MapBasic) {
 	rl.DrawRectangle(int32(rl.GetScreenWidth()-int(m.Cubicmap.Width*4)-20+(m.PlayerCellX*4)), int32(20+m.PlayerCellY*4), 4, 4, rl.Red)
 }
 
-func drawMinimapPerlinNoise(m *game.MapPerlinNoise) {
+func drawMinimapPerlinNoise(m *game.MapPerlinNoise, player *game.Player) {
+	playerCellX := (int32)(player.Pos.X - m.Position.X + 0.5)
+	playerCellY := (int32)(player.Pos.Z - m.Position.Z + 0.5)
+
 	scale := float32(0.5)
 	minimapWidth := float32(m.Texture.Width) * scale
 	minimapPosX := rl.GetScreenWidth() - int(minimapWidth) - 20
 	minimapHeight := float32(m.Texture.Height) * scale
-	playerX := float32(m.PlayerCellX) * scale
-	playerY := float32(m.PlayerCellY) * scale
+	playerX := float32(playerCellX) * scale
+	playerY := float32(playerCellY) * scale
 	playerRadarSize := int32(4)
 
 	rl.DrawTextureEx(m.Texture, rl.NewVector2(float32(minimapPosX), 20.0), 0.0, scale, rl.White)

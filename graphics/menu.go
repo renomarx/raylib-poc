@@ -35,6 +35,11 @@ func drawMenu(g *game.Game, camera *rl.Camera) {
 	}
 	if gui.Button(rl.NewRectangle(50, offsetY, 100, 40), "New game") != 0 {
 		log.Println("new game")
-		g.Restart(camera)
+		switch g.Launched {
+		case true:
+			g.Restart(camera)
+		default:
+			g.Start()
+		}
 	}
 }
