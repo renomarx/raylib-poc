@@ -62,7 +62,7 @@ go run .
 - [x] Player die & restart
 - [x] User interface
 - [x] Terrain procedural generation
-- [ ] Move the player, and the camera follows (instead of the current opposite)
+- [x] Refacto: simplify player & camera movements
 - [ ] Collisions framework
 - [ ] Add directionnal light
 - [ ] Inventory & grabbing consumables

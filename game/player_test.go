@@ -30,15 +30,11 @@ func TestPlayerUpdate(t *testing.T) {
 		player.animator = animatorMock
 		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
-
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).AnyTimes()
 
 		m.EXPECT().CheckCollision(player).Return(false).Times(1)
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
@@ -62,18 +58,13 @@ func TestPlayerUpdate(t *testing.T) {
 		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
 
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).Times(1)
-		cameraMock.EXPECT().MoveForward(float32(1), uint8(1)).Times(1)
 		newPos := rl.NewVector3(1.0, 0, 0)
-		cameraMock.EXPECT().GetTarget().Return(newPos).Times(1)
 
 		inputStub.KeysDown = append(inputStub.KeysDown, KeyForward)
 
@@ -91,8 +82,6 @@ func TestPlayerUpdate(t *testing.T) {
 	})
 
 	t.Run("going_forward_on_different_ground_level", func(t *testing.T) {
-		// TODO: re-activate when player and camera movements simplified
-		t.SkipNow()
 		ctrl := gomock.NewController(t)
 
 		animatorMock := NewMockAnimator(ctrl)
@@ -101,18 +90,13 @@ func TestPlayerUpdate(t *testing.T) {
 		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
 
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).Times(1)
-		cameraMock.EXPECT().GetTarget().Return(pos).Times(1)
-		cameraMock.EXPECT().MoveForward(float32(1), uint8(1)).Times(1)
 		newPos := rl.NewVector3(1.0, 0, 0)
-		cameraMock.EXPECT().GetTarget().Return(newPos).Times(1)
 
 		inputStub.KeysDown = append(inputStub.KeysDown, KeyForward)
 
@@ -123,7 +107,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 		player.Update(dt)
 
-		assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y, Z: newPos.Z}, player.Pos)
+		assert.Equal(t, rl.Vector3{X: newPos.X, Y: 0.5, Z: newPos.Z}, player.Pos)
 		assert.Equal(t, true, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
@@ -138,18 +122,13 @@ func TestPlayerUpdate(t *testing.T) {
 		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
 
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).Times(1)
-		cameraMock.EXPECT().MoveForward(float32(-1), uint8(1)).Times(1)
 		newPos := rl.NewVector3(-1.0, 0, 0)
-		cameraMock.EXPECT().GetTarget().Return(newPos).Times(1)
 
 		inputStub.KeysDown = append(inputStub.KeysDown, KeyBackward)
 
@@ -175,18 +154,13 @@ func TestPlayerUpdate(t *testing.T) {
 		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
 
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).Times(1)
-		cameraMock.EXPECT().MoveRight(float32(-1), uint8(1)).Times(1)
 		newPos := rl.NewVector3(0.0, 0, -1.0)
-		cameraMock.EXPECT().GetTarget().Return(newPos).Times(1)
 
 		inputStub.KeysDown = append(inputStub.KeysDown, KeyLeft)
 
@@ -212,18 +186,13 @@ func TestPlayerUpdate(t *testing.T) {
 		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
 
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).Times(1)
-		cameraMock.EXPECT().MoveRight(float32(1), uint8(1)).Times(1)
 		newPos := rl.NewVector3(0.0, 0, 1.0)
-		cameraMock.EXPECT().GetTarget().Return(newPos).Times(1)
 
 		inputStub.KeysDown = append(inputStub.KeysDown, KeyRight)
 
@@ -251,15 +220,11 @@ func TestPlayerUpdate(t *testing.T) {
 		player.animator = animatorMock
 		player.punchAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
-
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).AnyTimes()
 
 		inputStub.KeysDown = append(inputStub.KeysDown, KeyPunch)
 
@@ -284,16 +249,11 @@ func TestPlayerUpdate(t *testing.T) {
 		player.animator = animatorMock
 		player.jumpAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
-
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).AnyTimes()
-		cameraMock.EXPECT().MoveUp(float32(1)).Times(1)
 
 		inputStub.KeysPressed = append(inputStub.KeysPressed, KeyJump)
 
@@ -311,8 +271,6 @@ func TestPlayerUpdate(t *testing.T) {
 	})
 
 	t.Run("jump_loop", func(t *testing.T) {
-		// TODO: re-activate when player and camera movements simplified
-		t.SkipNow()
 		ctrl := gomock.NewController(t)
 
 		animatorMock := NewMockAnimator(ctrl)
@@ -322,26 +280,21 @@ func TestPlayerUpdate(t *testing.T) {
 		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
 		player.jumpAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'j', 'u', 'm', 'p'}}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
-
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).AnyTimes()
 
 		m.EXPECT().CheckCollision(player).Return(false).AnyTimes()
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
 		inputStub.KeysPressed = append(inputStub.KeysPressed, KeyJump)
 
+		newPosY := pos.Y
 		jumpDeltas := []float32{1, 0.75, 0.5, 0.25, 0, -0.25, -0.5, -0.75, -1}
 		for i := range jumpDeltas {
 			t.Logf("jump loop %d", i)
-
-			cameraMock.EXPECT().MoveUp(jumpDeltas[i]).Times(1)
 
 			animFrame := float32(i + 1)
 			animPlaying := player.jumpAnim[1]
@@ -353,9 +306,68 @@ func TestPlayerUpdate(t *testing.T) {
 
 			player.Update(dt)
 
-			assert.Equal(t, player.Pos.Y, pos.Y+jumpDeltas[i])
+			newPosY += jumpDeltas[i]
+
+			assert.Equal(t, newPosY, player.Pos.Y)
 			assert.Equal(t, false, player.Running)
 			assert.Equal(t, false, player.Punching)
+			assert.Equal(t, i < len(jumpDeltas)-1, player.Jumping) // Last update should set Jumping to false
+		}
+	})
+
+	t.Run("jump_loop_forward_with_height_difference", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		animatorMock := NewMockAnimator(ctrl)
+		pos := rl.NewVector3(0, 0, 0)
+		player := NewPlayer(pos)
+		player.animator = animatorMock
+		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
+		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n'}}}
+		player.jumpAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'j', 'u', 'm', 'p'}}}
+
+		cameraStub := NewCameraStub(pos)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraStub, m)
+		game.setPlayer(player)
+
+		inputStub.KeysDown = append(inputStub.KeysDown, KeyForward)
+
+		m.EXPECT().CheckCollision(player).Return(false).AnyTimes()
+
+		inputStub.KeysPressed = append(inputStub.KeysPressed, KeyJump)
+
+		newPos := rl.Vector3Add(pos, rl.Vector3{X: 1, Y: 0, Z: 0})
+		newPosY := pos.Y
+		jumpDeltas := []float32{1, 0.75, 0.5, 0.25, 0, -0.25, -0.5, -0.75, -0.5}
+		for i := range jumpDeltas {
+			t.Logf("jump loop %d", i)
+
+			animFrame := float32(i + 1)
+			animPlaying := player.jumpAnim[1]
+			if i == len(jumpDeltas)-1 { // TODO: for now, last update plays the idle animation instead of the jump one - we must fix that
+				animFrame = 1
+				animPlaying = player.runAnim[1]
+			}
+			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), animPlaying, animFrame).Times(1)
+
+			switch i {
+			case 0:
+				m.EXPECT().GetHeight(rl.Vector2{X: 1, Y: 0}).Return(float32(0)).Times(2) // beginning jump at height 0
+			default:
+				newPos = rl.Vector3Add(newPos, rl.Vector3{X: 1, Y: 0, Z: 0})      // going forward
+				m.EXPECT().GetHeight(pos2D(newPos)).Return(float32(0.5)).Times(1) // terrain surelevated
+			}
+
+			player.Update(dt)
+
+			newPosY += jumpDeltas[i]
+
+			t.Log(newPosY, player.Pos.Y)
+			assert.Equal(t, newPosY, player.Pos.Y)
+			assert.Equal(t, false, player.Punching)
+			assert.Equal(t, true, player.Running)
 			assert.Equal(t, i < len(jumpDeltas)-1, player.Jumping) // Last update should set Jumping to false
 		}
 	})
@@ -369,25 +381,16 @@ func TestPlayerUpdate(t *testing.T) {
 		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
-
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).Times(1)
-		cameraMock.EXPECT().MoveForward(float32(1), uint8(1)).Times(1)
-		newPos := rl.NewVector3(1.0, 0, 0)
-		cameraMock.EXPECT().GetTarget().Return(newPos).Times(1)
 
 		inputStub.KeysDown = append(inputStub.KeysDown, KeyForward)
 
 		m.EXPECT().CheckCollision(player).Return(true).Times(1)
 
-		cameraMock.EXPECT().SetPosition(cameraPos).Times(1)
-		cameraMock.EXPECT().SetTarget(pos).Times(1)
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
 		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
@@ -410,30 +413,20 @@ func TestPlayerUpdate(t *testing.T) {
 			player.animator = animatorMock
 			player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-			cameraMock := NewMockCamera(ctrl)
+			cameraStub := NewCameraStub(pos)
 			inputStub := &InputStub{}
 			m := NewMockMap(ctrl)
-			game := newTestGame(inputStub, cameraMock, m)
+			game := newTestGame(inputStub, cameraStub, m)
 			game.setPlayer(player)
 
 			monsterPos := rl.NewVector3(0, 0, 1.5) // just close enough to the right to collide with the player
 			monster := NewMonster(monsterPos, 0)
 			game.addMonster(monster)
 
-			cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-			cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-			cameraMock.EXPECT().GetTarget().Return(pos).Times(1)
-			cameraMock.EXPECT().MoveRight(float32(1), uint8(1)).Times(1)
-			newPos := rl.NewVector3(0.0, 0, 1.0)
-			cameraMock.EXPECT().GetTarget().Return(newPos).Times(1)
-
 			inputStub.KeysDown = append(inputStub.KeysDown, KeyRight)
 
 			m.EXPECT().CheckCollision(player).Return(false).Times(1)
 			m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
-
-			cameraMock.EXPECT().SetPosition(cameraPos).Times(1)
-			cameraMock.EXPECT().SetTarget(pos).Times(1)
 
 			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
 
@@ -454,22 +447,17 @@ func TestPlayerUpdate(t *testing.T) {
 			player.animator = animatorMock
 			player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-			cameraMock := NewMockCamera(ctrl)
+			cameraStub := NewCameraStub(pos)
 			inputStub := &InputStub{}
 			m := NewMockMap(ctrl)
-			game := newTestGame(inputStub, cameraMock, m)
+			game := newTestGame(inputStub, cameraStub, m)
 			game.setPlayer(player)
 
 			monsterPos := rl.NewVector3(0, 0, 1.7) // too far to the right to collide with the player
 			monster := NewMonster(monsterPos, 0)
 			game.addMonster(monster)
 
-			cameraPos := rl.NewVector3(-0.8, 0.5, -0.8)
-			cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-			cameraMock.EXPECT().GetTarget().Return(pos).Times(1)
-			cameraMock.EXPECT().MoveRight(float32(1), uint8(1)).Times(1)
 			newPos := rl.NewVector3(0.0, 0, 1.0)
-			cameraMock.EXPECT().GetTarget().Return(newPos).Times(1)
 
 			inputStub.KeysDown = append(inputStub.KeysDown, KeyRight)
 
@@ -498,10 +486,10 @@ func TestPlayerUpdate(t *testing.T) {
 		player.animator = animatorMock
 		player.deathAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
-		cameraMock := NewMockCamera(ctrl)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
 
 		monsterPos := rl.NewVector3(0, 1.2, 1.6)

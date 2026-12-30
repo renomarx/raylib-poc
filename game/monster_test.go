@@ -15,12 +15,12 @@ func TestMonsterUpdate(t *testing.T) {
 	t.Run("running_towards_player", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		cameraMock := NewMockCamera(ctrl)
+		pos := rl.NewVector3(0, 0, 0)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 
-		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
 		game.setPlayer(player)
 
@@ -53,12 +53,12 @@ func TestMonsterUpdate(t *testing.T) {
 	t.Run("cannot_reach_player_because_too_far_away", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		cameraMock := NewMockCamera(ctrl)
+		pos := rl.NewVector3(0, 1.2, 0)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 
-		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
 		game.setPlayer(player)
 
@@ -88,12 +88,12 @@ func TestMonsterUpdate(t *testing.T) {
 	t.Run("cannot_reach_player_because_of_obstacles", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		cameraMock := NewMockCamera(ctrl)
+		pos := rl.NewVector3(0, 1.2, 0)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 
-		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
 		game.setPlayer(player)
 
@@ -126,12 +126,12 @@ func TestMonsterUpdate(t *testing.T) {
 	t.Run("dancing_close_to_the_player", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		cameraMock := NewMockCamera(ctrl)
+		pos := rl.NewVector3(0, 1.2, 0)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 
-		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
 		game.setPlayer(player)
 
@@ -165,17 +165,17 @@ func TestMonsterUpdate(t *testing.T) {
 	t.Run("get_punched", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		cameraMock := NewMockCamera(ctrl)
+		pos := rl.NewVector3(0, 1.2, 0)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 
-		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
 		player.Punching = true
 		game.setPlayer(player)
 
-		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
+		monsterPos := rl.NewVector3(0.3, 1.2, 0.1) // The player is looking at the monster
 		monster := NewMonster(monsterPos, 0)
 		animatorMock := NewMockAnimator(ctrl)
 		monster.animator = animatorMock
@@ -193,10 +193,6 @@ func TestMonsterUpdate(t *testing.T) {
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
-		cameraPos := rl.NewVector3(0.8, 0.5, -0.9)
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).AnyTimes()
-
 		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[1], float32(1)) // Dying
 
 		monster.Update(dt)
@@ -208,17 +204,17 @@ func TestMonsterUpdate(t *testing.T) {
 	t.Run("get_not_punched", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		cameraMock := NewMockCamera(ctrl)
+		pos := rl.NewVector3(0, 1.2, 0)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 
-		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
 		player.Punching = true
 		game.setPlayer(player)
 
-		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
+		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3) // The player is not looking at the monster
 		monster := NewMonster(monsterPos, 0)
 		animatorMock := NewMockAnimator(ctrl)
 		monster.animator = animatorMock
@@ -237,10 +233,6 @@ func TestMonsterUpdate(t *testing.T) {
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
-		cameraPos := rl.NewVector3(-0.8, 0.5, -0.9) // The player is not looking at the monster
-		cameraMock.EXPECT().GetPosition().Return(cameraPos).AnyTimes()
-		cameraMock.EXPECT().GetTarget().Return(pos).AnyTimes()
-
 		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[0], float32(1)) // Dancing
 
 		monster.Update(dt)
@@ -252,12 +244,12 @@ func TestMonsterUpdate(t *testing.T) {
 	t.Run("punching_close_to_the_player", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		cameraMock := NewMockCamera(ctrl)
+		pos := rl.NewVector3(0, 1.2, 0)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 
-		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
 		game.setPlayer(player)
 
@@ -292,12 +284,12 @@ func TestMonsterUpdate(t *testing.T) {
 	t.Run("punches_and_damages_the_player", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		cameraMock := NewMockCamera(ctrl)
+		pos := rl.NewVector3(0, 1.2, 0)
+		cameraStub := NewCameraStub(pos)
 		inputStub := &InputStub{}
 		m := NewMockMap(ctrl)
-		game := newTestGame(inputStub, cameraMock, m)
+		game := newTestGame(inputStub, cameraStub, m)
 
-		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
 		game.setPlayer(player)
 

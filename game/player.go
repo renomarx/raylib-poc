@@ -86,6 +86,7 @@ func (p *Player) move(dt float32) {
 	oldCamPos := p.game.Camera.GetPosition()  // Store old camera position
 	oldCamTarget := p.game.Camera.GetTarget() // Store old camera target position
 	rotSpeed := 0.003
+	// TODO: adapt speed depending on terrain difficulty
 	moveSpeed := 10.0 * dt
 
 	// 1. Lock cursor for mouse look (call rl.DisableCursor() once at init)
@@ -106,9 +107,6 @@ func (p *Player) move(dt float32) {
 	// 3. Moving
 	// Setting moveInWorldPlane to false would allow flying in the direction you look (CameraFree behavior)
 	if p.game.Input.IsKeyDown(KeyForward) {
-		// TODO: decorallate camera movements from the game logic,
-		// making it follow the player instead of the player following the camera
-		// TODO: adapt speed depending on terrain difficulty
 		p.game.Camera.MoveForward(moveSpeed, 1)
 	}
 	if p.game.Input.IsKeyDown(KeyBackward) {
@@ -127,8 +125,8 @@ func (p *Player) move(dt float32) {
 		p.game.Camera.MoveToTarget(-wheel * 2.0)
 	}
 
-	pos2d := pos2D(p.Pos)
 	camTarget := p.game.Camera.GetTarget()
+	pos2d := pos2D(camTarget)
 	if !p.Jumping {
 		// getting new height level for new position on the map, and updating camera target with
 		oldY := camTarget.Y
@@ -145,10 +143,10 @@ func (p *Player) move(dt float32) {
 		}
 	}
 
-	p.updatePosFromCamTarget(camTarget)
+	p.updatePosFromCamTarget()
 
 	// Player rotation
-	playerRot := p.initialRotation + rl.Vector2LineAngle(pos2D(p.game.Camera.GetPosition()), pos2d)
+	playerRot := p.initialRotation + rl.Vector2LineAngle(pos2D(p.game.Camera.GetPosition()), pos2D(p.game.Camera.GetTarget()))
 	p.Model.Transform = rl.MatrixRotateY(playerRot)
 
 	p.checkCollisions(dt, oldCamPos, oldCamTarget)
@@ -172,11 +170,11 @@ func (p *Player) checkCollisions(dt float32, oldCamPos, oldCamTarget rl.Vector3)
 func (p *Player) resetOldPos(oldCamPos, oldCamTarget rl.Vector3) {
 	p.game.Camera.SetPosition(oldCamPos)
 	p.game.Camera.SetTarget(oldCamTarget)
-	p.updatePosFromCamTarget(oldCamTarget)
+	p.updatePosFromCamTarget()
 }
 
-func (p *Player) updatePosFromCamTarget(camTarget rl.Vector3) {
-	p.Pos = camTarget
+func (p *Player) updatePosFromCamTarget() {
+	p.Pos = p.game.Camera.GetTarget()
 }
 
 func (p *Player) run(dt float32) {
@@ -212,13 +210,13 @@ func (p *Player) jump(dt float32) {
 	ground := p.game.GetMap().GetHeight(pos2D(p.Pos))
 
 	if p.Pos.Y <= ground {
-		jumpDelta = jumpDelta - (ground - p.Pos.Y)
-		p.Pos.Y = ground
+		jumpDelta = jumpDelta + (ground - p.Pos.Y)
 		p.jumpVelocity = 0.0
 		p.Jumping = false
 		p.animCurrentFrame = 0
 	}
 	p.game.Camera.MoveUp(jumpDelta)
+	p.updatePosFromCamTarget()
 }
 
 func (p *Player) updateAnimations(dt float32) {
