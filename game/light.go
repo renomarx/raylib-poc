@@ -90,7 +90,7 @@ func (l *Light) Update(dt float32) {
 	))
 	rl.SetShaderValue(l.shader, l.lightDirLoc, []float32{l.Direction.X, l.Direction.Y, l.Direction.Z}, rl.ShaderUniformVec3)
 
-	l.sunAngle += float64(dt)
+	l.sunAngle += float64(dt) / 10
 }
 
 func (l *Light) Unload() {

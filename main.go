@@ -9,8 +9,8 @@ import (
 func main() {
 	// Initialization
 	//--------------------------------------------------------------------------------------
-	var screenWidth int32 = 800
-	var screenHeight int32 = 450
+	var screenWidth int32 = 1600
+	var screenHeight int32 = 900
 
 	// GLOBALS
 	rl.InitWindow(screenWidth, screenHeight, "Killing dancing robots")
