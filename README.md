@@ -63,8 +63,8 @@ go run .
 - [x] User interface
 - [x] Terrain procedural generation
 - [x] Refacto: simplify player & camera movements
-- [ ] Collisions framework
-- [ ] Add directionnal light
+- [x] Add directionnal light
+- [ ] Trees & co, with collisions
 - [ ] Inventory & grabbing consumables
 - [ ] Multiple monsters with random aparitions
 - [ ] Character progression

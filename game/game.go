@@ -1,6 +1,8 @@
 package game
 
 import (
+	"math"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game/assets"
 )
@@ -11,6 +13,7 @@ type Game struct {
 	Launched bool
 	Camera   Camera
 
+	light    *Light
 	mmap     Map
 	player   *Player
 	monsters []*Monster
@@ -23,16 +26,27 @@ func NewGame() *Game {
 }
 
 func (g *Game) Load(camera *rl.Camera) {
+	// CAMERA
 	camera.Up = rl.NewVector3(0.0, 1.0, 0.0)
 	camera.Fovy = 75.0
 	camera.Projection = rl.CameraPerspective
 	g.Camera = RawCamera{Camera: camera}
 
+	// LIGHT
+	sunAngle := float64(0.6)
+	sunDir := rl.Vector3Normalize(rl.NewVector3(
+		float32(math.Cos(sunAngle)),
+		-0.65,
+		float32(math.Sin(sunAngle)),
+	))
+	g.light = NewLight(sunDir)
+	g.light.Load()
+
 	// MAP WORLD
 	// m := NewBasicMap()
 	terrainSize := rl.NewVector3(64.0, 16.0, 64.0)
 	m := NewMapPerlinNoise(terrainSize)
-	m.Load()
+	m.Load(g.light.shader)
 	g.setMap(m)
 
 	// PLAYER
@@ -86,6 +100,10 @@ func (g *Game) setMap(m Map) {
 	g.mmap = m
 }
 
+func (g *Game) GetLight() *Light {
+	return g.light
+}
+
 func (g *Game) GetMap() Map {
 	return g.mmap
 }
@@ -100,6 +118,7 @@ func (g *Game) GetMonsters() []*Monster {
 }
 
 func (g *Game) Update(dt float32) {
+	g.light.Update()
 	if g.Input.IsKeyPressed(KeyToggleMenu) {
 		g.Running = !g.Running
 	}

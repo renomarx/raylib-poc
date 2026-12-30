@@ -1,7 +1,9 @@
 package game
 
 import (
+	"math"
 	"math/rand/v2"
+	"unsafe"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -39,8 +41,8 @@ func NewMapPerlinNoise(terrainSize rl.Vector3) *MapPerlinNoise {
 	}
 }
 
-func (m *MapPerlinNoise) Load() {
-	m.generatePerlinNoise()
+func (m *MapPerlinNoise) Load(shader rl.Shader) {
+	m.generatePerlinNoise(shader)
 }
 
 func (m *MapPerlinNoise) CheckCollision(player *Player) bool {
@@ -91,7 +93,7 @@ func (m *MapPerlinNoise) getRandomValidPosition() rl.Vector3 {
 }
 
 // generatePerlinNoise generates a perlin noise image and the corresponding terrain using levels of grey
-func (m *MapPerlinNoise) generatePerlinNoise() {
+func (m *MapPerlinNoise) generatePerlinNoise(shader rl.Shader) {
 	m.heightImg = rl.GenImagePerlinNoise(m.width, m.depth, m.offsetX, m.offsetY, m.scale)
 
 	// 0. Gaussian blur softens 8-bit height steps into smooth rolling curves
@@ -105,9 +107,15 @@ func (m *MapPerlinNoise) generatePerlinNoise() {
 
 	// 3. Build mesh from the flattened heightmap
 	mesh := rl.GenMeshHeightmap(*m.heightImg, m.Size)
+
+	// 4. Average normals of shared vertices BEFORE uploading to GPU
+	smoothMeshNormals(&mesh)
+
 	m.Model = rl.LoadModelFromMesh(mesh)
+	m.Model.Materials.Shader = shader
 
 	m.Texture = rl.LoadTextureFromImage(m.ColoredImg)
+	rl.SetTextureFilter(m.Texture, rl.FilterBilinear)
 	rl.SetMaterialTexture(m.Model.Materials, rl.MapDiffuse, m.Texture)
 }
 
@@ -159,4 +167,56 @@ func (m *MapPerlinNoise) createBiomeTextureImage() *rl.Image {
 
 func (m *MapPerlinNoise) getElevation(x, y int32) uint8 {
 	return rl.GetImageColor(*m.heightImg, int32(x), int32(y)).R
+}
+
+// smoothMeshNormals averages vertex normals for vertices sharing the exact same 3D position.
+func smoothMeshNormals(mesh *rl.Mesh) {
+	if mesh.Vertices == nil || mesh.Normals == nil || mesh.VertexCount == 0 {
+		return
+	}
+
+	count := int(mesh.VertexCount) * 3
+	verts := unsafe.Slice(mesh.Vertices, count)
+	norms := unsafe.Slice(mesh.Normals, count)
+
+	type posKey struct {
+		x, y, z int32
+	}
+	quantize := func(v float32) int32 {
+		return int32(math.Round(float64(v) * 10000.0))
+	}
+
+	// Accumulate normals per shared 3D position
+	accum := make(map[posKey][3]float32, count/6)
+	for i := 0; i < count; i += 3 {
+		key := posKey{quantize(verts[i]), quantize(verts[i+1]), quantize(verts[i+2])}
+		n := accum[key]
+		n[0] += norms[i]
+		n[1] += norms[i+1]
+		n[2] += norms[i+2]
+		accum[key] = n
+	}
+
+	// Normalize accumulated vectors
+	for k, n := range accum {
+		length := float32(math.Sqrt(float64(n[0]*n[0] + n[1]*n[1] + n[2]*n[2])))
+		if length > 1e-6 {
+			accum[k] = [3]float32{n[0] / length, n[1] / length, n[2] / length}
+		}
+	}
+
+	// Write smoothed normals back to CPU slice
+	for i := 0; i < count; i += 3 {
+		key := posKey{quantize(verts[i]), quantize(verts[i+1]), quantize(verts[i+2])}
+		n := accum[key]
+		norms[i] = n[0]
+		norms[i+1] = n[1]
+		norms[i+2] = n[2]
+	}
+
+	// Force upload of the updated normals buffer (VBO index 2 = normals in raylib)
+	if mesh.VboID != nil {
+		byteSize := count * 4 // 4 bytes per float32
+		rl.UpdateMeshBuffer(*mesh, 2, unsafe.Slice((*byte)(unsafe.Pointer(mesh.Normals)), byteSize), 0)
+	}
 }

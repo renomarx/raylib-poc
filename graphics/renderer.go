@@ -29,6 +29,9 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 	rl.ClearBackground(rl.NewColor(140, 190, 240, 255))
 	rl.BeginMode3D(*camera)
 
+	sunVisualPos := rl.Vector3Scale(g.GetLight().Direction, -55.0)
+	rl.DrawSphere(sunVisualPos, 2.0, rl.Gold)
+
 	switch m := g.GetMap().(type) {
 	case *game.MapBasic:
 		drawBasicMap(m)
