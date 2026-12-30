@@ -1,8 +1,6 @@
 package game
 
 import (
-	"math"
-
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game/assets"
 )
@@ -33,13 +31,7 @@ func (g *Game) Load(camera *rl.Camera) {
 	g.Camera = RawCamera{Camera: camera}
 
 	// LIGHT
-	sunAngle := float64(0.6)
-	sunDir := rl.Vector3Normalize(rl.NewVector3(
-		float32(math.Cos(sunAngle)),
-		-0.65,
-		float32(math.Sin(sunAngle)),
-	))
-	g.light = NewLight(sunDir)
+	g.light = NewLight(0.6)
 	g.light.Load()
 
 	// MAP WORLD
@@ -118,7 +110,7 @@ func (g *Game) GetMonsters() []*Monster {
 }
 
 func (g *Game) Update(dt float32) {
-	g.light.Update()
+	g.light.Update(dt)
 	if g.Input.IsKeyPressed(KeyToggleMenu) {
 		g.Running = !g.Running
 	}

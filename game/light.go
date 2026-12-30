@@ -1,6 +1,10 @@
 package game
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"math"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
 
 const vertexShader = `
 #version 330
@@ -56,11 +60,12 @@ type Light struct {
 	Direction   rl.Vector3
 	shader      rl.Shader
 	lightDirLoc int32
+	sunAngle    float64
 }
 
-func NewLight(direction rl.Vector3) *Light {
+func NewLight(sunAngle float64) *Light {
 	return &Light{
-		Direction: direction,
+		sunAngle: sunAngle,
 	}
 }
 
@@ -77,8 +82,15 @@ func (l *Light) Load() {
 	l.shader = shader
 }
 
-func (l *Light) Update() {
+func (l *Light) Update(dt float32) {
+	l.Direction = rl.Vector3Normalize(rl.NewVector3(
+		float32(math.Cos(l.sunAngle)),
+		-0.65,
+		float32(math.Sin(l.sunAngle)),
+	))
 	rl.SetShaderValue(l.shader, l.lightDirLoc, []float32{l.Direction.X, l.Direction.Y, l.Direction.Z}, rl.ShaderUniformVec3)
+
+	l.sunAngle += float64(dt)
 }
 
 func (l *Light) Unload() {
