@@ -36,10 +36,6 @@ type MapPerlinNoise struct {
 	forestDensity int
 }
 
-type CellCoord struct {
-	X, Z int
-}
-
 func NewMapPerlinNoise(terrainSize rl.Vector3) *MapPerlinNoise {
 	return &MapPerlinNoise{
 		Size:           terrainSize,
@@ -100,7 +96,7 @@ func (m *MapPerlinNoise) GetHeight(pos2d rl.Vector2) float32 {
 	return correspondingY * m.Size.Y / 256
 }
 
-func (m *MapPerlinNoise) getRandomValidPosition() rl.Vector3 {
+func (m *MapPerlinNoise) GetRandomValidPosition() rl.Vector3 {
 	randomX := float32(rand.IntN(int(m.heightImg.Width)))
 	randomZ := float32(rand.IntN(int(m.heightImg.Height)))
 	elevation := m.getElevation(int32(randomX), int32(randomZ))
@@ -246,7 +242,7 @@ func (m *MapPerlinNoise) generateTrees(shader rl.Shader) {
 	treesGenerated := 0
 	// TODO: use Poisson Disk Sampling to generate a better repartition of trees ?
 	for treesGenerated < m.forestDensity {
-		pos := m.getRandomValidPosition()
+		pos := m.GetRandomValidPosition()
 		elevation := uint8(pos.Y * 256 / m.Size.Y)
 		// eliminate if not grass land
 		if elevation >= m.grassLimit || elevation < m.sandLimit {

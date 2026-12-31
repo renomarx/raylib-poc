@@ -62,6 +62,20 @@ func (mr *MockMapMockRecorder) GetHeight(pos2d interface{}) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetHeight", reflect.TypeOf((*MockMap)(nil).GetHeight), pos2d)
 }
 
+// GetRandomValidPosition mocks base method.
+func (m *MockMap) GetRandomValidPosition() raylib.Vector3 {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetRandomValidPosition")
+	ret0, _ := ret[0].(raylib.Vector3)
+	return ret0
+}
+
+// GetRandomValidPosition indicates an expected call of GetRandomValidPosition.
+func (mr *MockMapMockRecorder) GetRandomValidPosition() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetRandomValidPosition", reflect.TypeOf((*MockMap)(nil).GetRandomValidPosition))
+}
+
 // IsClear mocks base method.
 func (m *MockMap) IsClear(pos2d raylib.Vector2) bool {
 	m.ctrl.T.Helper()

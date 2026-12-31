@@ -11,15 +11,17 @@ type Game struct {
 	Launched bool
 	Camera   Camera
 
-	light    *Light
-	mmap     Map
-	player   *Player
-	monsters []*Monster
+	light       *Light
+	mmap        Map
+	player      *Player
+	monsters    []*Monster
+	Consumables Consumables
 }
 
 func NewGame() *Game {
 	return &Game{
-		Input: &RawInput{},
+		Input:       &RawInput{},
+		Consumables: NewConsumables(),
 	}
 }
 
@@ -42,10 +44,8 @@ func (g *Game) Load(camera *rl.Camera) {
 	g.setMap(m)
 
 	// PLAYER
-	playerInitialPos := m.getRandomValidPosition()
+	playerInitialPos := m.GetRandomValidPosition()
 	cameraInitalPos := playerInitialPos.Add(rl.Vector3{X: 0.8, Y: 1.2, Z: 0.8})
-	// camera.Position = rl.NewVector3(0, 1.2, 0)
-	// camera.Target = rl.NewVector3(-0.8, 0.5, -0.8)
 	camera.Position = cameraInitalPos
 	camera.Target = playerInitialPos
 	player := NewPlayer(camera.Target)
@@ -53,9 +53,12 @@ func (g *Game) Load(camera *rl.Camera) {
 	g.setPlayer(player)
 
 	// MONSTER
-	monster := NewMonster(m.getRandomValidPosition(), float32(rl.Deg2rad*90))
+	monster := NewMonster(m.GetRandomValidPosition(), float32(rl.Deg2rad*90))
 	monster.Load()
 	g.addMonster(monster)
+
+	// CONSUMABLES
+	g.Consumables.Generate(100, g.mmap, g.light.shader)
 }
 
 func (g *Game) Unload() {

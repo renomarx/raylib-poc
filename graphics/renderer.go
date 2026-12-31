@@ -1,6 +1,8 @@
 package graphics
 
 import (
+	"log"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game"
 )
@@ -41,6 +43,8 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 	drawPlayer(g.GetPlayer())
 	drawMonsters(g.GetMonsters())
 
+	drawConsumables(g.Consumables)
+
 	rl.EndMode3D()
 
 	switch m := g.GetMap().(type) {
@@ -79,6 +83,23 @@ func drawMonsters(monsters []*game.Monster) {
 
 func drawMonster(monster *game.Monster) {
 	rl.DrawModel(monster.Model, monster.Pos, 0.2, rl.White) // Draw robot monster
+}
+
+func drawConsumables(consumables game.Consumables) {
+	for _, cellConsumables := range consumables {
+		for _, consumable := range cellConsumables {
+			switch c := consumable.(type) {
+			case *game.Apple:
+				drawApple(c)
+			default:
+				log.Printf("[WARNING] renderer: not supported consumable %v", c)
+			}
+		}
+	}
+}
+
+func drawApple(apple *game.Apple) {
+	rl.DrawModel(apple.GetModel(), apple.GetPosition(), apple.GetSizeScale(), rl.Red)
 }
 
 func drawBasicMinimap(m *game.MapBasic) {
