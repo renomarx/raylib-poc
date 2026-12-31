@@ -202,8 +202,3 @@ func (m *Monster) updateAnimations(dt float32) {
 	}
 	m.animator.UpdateModelAnimation(m.Model, animPlaying, float32(m.animCurrentFrame))
 }
-
-func (m *Monster) Unload() {
-	assets.UnloadModel(m.Model)
-	rl.UnloadModelAnimations(m.anims)
-}

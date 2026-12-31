@@ -274,13 +274,3 @@ func (p *Player) updateAnimations(dt float32) {
 	}
 	p.animator.UpdateModelAnimation(p.Model, currentAnim, float32(p.animCurrentFrame))
 }
-
-func (p *Player) Unload() {
-	rl.UnloadTexture(p.texture) // Unload map texture
-	assets.UnloadModel(p.Model) // Unload player model
-	rl.UnloadModelAnimations(p.runAnim)
-	rl.UnloadModelAnimations(p.idleAnim)
-	rl.UnloadModelAnimations(p.punchAnim)
-	rl.UnloadModelAnimations(p.jumpAnim)
-	rl.UnloadModelAnimations(p.deathAnim)
-}

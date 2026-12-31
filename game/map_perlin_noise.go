@@ -100,18 +100,6 @@ func (m *MapPerlinNoise) GetHeight(pos2d rl.Vector2) float32 {
 	return correspondingY * m.Size.Y / 256
 }
 
-func (m *MapPerlinNoise) Unload() {
-	rl.UnloadImage(m.heightImg)
-	rl.UnloadImage(m.ColoredImg)
-	rl.UnloadTexture(m.Texture)
-	rl.UnloadModel(m.Model)
-	for _, trees := range m.Trees {
-		for _, tree := range trees {
-			tree.Unload()
-		}
-	}
-}
-
 func (m *MapPerlinNoise) getRandomValidPosition() rl.Vector3 {
 	randomX := float32(rand.IntN(int(m.heightImg.Width)))
 	randomZ := float32(rand.IntN(int(m.heightImg.Height)))

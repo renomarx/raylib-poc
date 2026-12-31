@@ -33,6 +33,25 @@ func Reset() {
 	_init()
 }
 
+// Unload all assets, then reset cache
+func Unload() {
+	for _, model := range models {
+		if rl.IsModelValid(model) {
+			rl.UnloadModel(model)
+		}
+	}
+	for _, anims := range modelAnimations {
+		rl.UnloadModelAnimations(anims)
+	}
+	for _, tex := range textures {
+		rl.UnloadTexture(tex)
+	}
+	for _, img := range images {
+		rl.UnloadImage(img)
+	}
+	Reset()
+}
+
 // LoadModel - Load model from files (meshes and materials), with cache
 func LoadModel(filename string) rl.Model {
 	model, exists := models[filename]
@@ -42,14 +61,6 @@ func LoadModel(filename string) rl.Model {
 	model = rl.LoadModel(filename)
 	models[filename] = model
 	return model
-}
-
-// UnloadModel - Unload model (including meshes) from memory (RAM and/or VRAM)
-func UnloadModel(model rl.Model) {
-	// TODO: remove from cache
-	if rl.IsModelValid(model) {
-		rl.UnloadModel(model)
-	}
 }
 
 // LoadModelAnimations - Load model animations from file, with cache

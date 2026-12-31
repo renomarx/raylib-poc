@@ -42,7 +42,3 @@ func (t *Tree) Load(shader rl.Shader) {
 	t.Model = assets.LoadModel("art/terrain/nature/" + treeModels[r])
 	t.Model.Materials.Shader = shader
 }
-
-func (t *Tree) Unload() {
-	assets.UnloadModel(t.Model)
-}

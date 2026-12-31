@@ -75,15 +75,3 @@ func (mr *MockMapMockRecorder) IsClear(pos2d interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IsClear", reflect.TypeOf((*MockMap)(nil).IsClear), pos2d)
 }
-
-// Unload mocks base method.
-func (m *MockMap) Unload() {
-	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Unload")
-}
-
-// Unload indicates an expected call of Unload.
-func (mr *MockMapMockRecorder) Unload() *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unload", reflect.TypeOf((*MockMap)(nil).Unload))
-}

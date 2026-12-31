@@ -59,16 +59,12 @@ func (g *Game) Load(camera *rl.Camera) {
 }
 
 func (g *Game) Unload() {
-	g.mmap.Unload()
-	for _, m := range g.monsters {
-		m.Unload()
-	}
-	g.player.Unload()
-	assets.Reset()
+	assets.Unload()
 }
 
 func (g *Game) Restart(camera *rl.Camera) {
-	g.Unload()
+	// To optimize, we do not unload assets at a restart, re-using those already loaded
+	// g.Unload()
 	g.reset()
 	g.Load(camera)
 	g.Start()

@@ -9,5 +9,4 @@ type Map interface {
 	CheckCollision(player *Player) bool
 	IsClear(pos2d rl.Vector2) bool
 	GetHeight(pos2d rl.Vector2) float32
-	Unload()
 }
