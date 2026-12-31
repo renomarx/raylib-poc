@@ -101,6 +101,7 @@ func (p *Player) updatePhysical(dt float32) {
 	p.punch(dt)
 	p.jump(dt)
 	p.grab(dt)
+	p.consume(dt)
 	p.updateStamina(dt)
 }
 
@@ -288,6 +289,24 @@ func (p *Player) grab(dt float32) {
 		// Stop grabbing
 		p.Grabbing = false
 		p.animCurrentFrame = 0
+	}
+}
+
+func (p *Player) consume(dt float32) {
+	// TODO: animate ?
+	if p.game.Input.IsKeyPressed(KeyInventoryLeft) {
+		p.BagIndex = max(0, p.BagIndex-1)
+	}
+	if p.game.Input.IsKeyPressed(KeyInventoryRight) {
+		p.BagIndex = min(len(p.Bag.Consumables)-1, p.BagIndex+1)
+	}
+	if p.game.Input.IsKeyPressed(KeyInventoryConsume) {
+		c, err := p.Bag.Consume(p.BagIndex)
+		if err != nil {
+			slog.Error(err.Error())
+			return
+		}
+		c.Affect(p)
 	}
 }
 

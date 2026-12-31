@@ -14,6 +14,10 @@ const (
 	KeyGrab     Key = rl.KeyE
 
 	KeyToggleMenu Key = rl.KeyTab
+
+	KeyInventoryLeft    Key = rl.KeyLeft
+	KeyInventoryRight   Key = rl.KeyRight
+	KeyInventoryConsume Key = rl.KeyC
 )
 
 type Input interface {

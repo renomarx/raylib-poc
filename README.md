@@ -24,6 +24,8 @@ go run .
 
 - Press "E" to grab consumables
 
+- Press Left and Right no navigate the inventory, and "C" to consume
+
 ## Dev
 
 - Generate mocks:
@@ -67,7 +69,8 @@ go run .
 - [x] Refacto: simplify player & camera movements
 - [x] Add directionnal light
 - [x] Trees & co, with collisions
-- [ ] Inventory & grabbing consumables
+- [x] Inventory & grabbing consumables
+- [ ] Refacto: cover all player actions with unit tests
 - [ ] Multiple monsters with random aparitions
 - [ ] Character progression
 - [ ] Save & load

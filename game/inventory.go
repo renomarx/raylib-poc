@@ -31,10 +31,12 @@ func (i *Inventory) AddConsumable(c Consumable) error {
 	return nil
 }
 
-func (i *Inventory) Consume(idx int) {
+func (i *Inventory) Consume(idx int) (Consumable, error) {
 	if idx < 0 || idx >= len(i.Consumables) {
-		// TODO: generate message ?
-		return
+		return nil, fmt.Errorf("inventory index out of bounds %d", idx)
 	}
+	c := i.Consumables[idx]
 	i.Consumables = slices.Delete(i.Consumables, idx, idx+1)
+
+	return c, nil
 }
