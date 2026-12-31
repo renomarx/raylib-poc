@@ -11,6 +11,7 @@ const (
 	KeyRight    Key = rl.KeyD
 	KeyPunch    Key = rl.KeyR
 	KeyJump     Key = rl.KeySpace
+	KeyGrab     Key = rl.KeyE
 
 	KeyToggleMenu Key = rl.KeyTab
 )

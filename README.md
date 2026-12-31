@@ -22,6 +22,8 @@ go run .
 
 - Press "R" to punch
 
+- Press "E" to grab consumables
+
 ## Dev
 
 - Generate mocks:

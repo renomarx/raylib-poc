@@ -1,6 +1,8 @@
 package game
 
 import (
+	"log/slog"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game/assets"
 )
@@ -24,13 +26,17 @@ type Player struct {
 	MaxHealth  float32
 	Stamina    float32
 	MaxStamina float32
+	Bag        *Inventory
+	BagIndex   int // cursor index in bag
 
 	// actions
-	Dead         bool
-	Running      bool
-	Punching     bool
-	Jumping      bool
-	jumpVelocity float32
+	Dead              bool
+	Running           bool
+	Punching          bool
+	Jumping           bool
+	jumpVelocity      float32
+	Grabbing          bool
+	grabConsumableIdx int
 
 	// 3d objects
 	Model   rl.Model
@@ -42,6 +48,7 @@ type Player struct {
 	punchAnim        []rl.ModelAnimation
 	idleAnim         []rl.ModelAnimation
 	jumpAnim         []rl.ModelAnimation
+	grabAnim         []rl.ModelAnimation
 	deathAnim        []rl.ModelAnimation
 }
 
@@ -54,6 +61,8 @@ func NewPlayer(pos rl.Vector3) *Player {
 		MaxHealth:  100,
 		Stamina:    100,
 		MaxStamina: 100,
+		Bag:        NewInventory(10),
+		BagIndex:   0,
 	}
 }
 
@@ -74,6 +83,7 @@ func (p *Player) Load() {
 	p.punchAnim = assets.LoadModelAnimations("art/characters/animations/punch.glb")
 	p.idleAnim = assets.LoadModelAnimations("art/characters/animations/idle.glb")
 	p.jumpAnim = assets.LoadModelAnimations("art/characters/animations/jump.glb")
+	p.grabAnim = assets.LoadModelAnimations("art/characters/animations/crouch.glb")
 	p.deathAnim = assets.LoadModelAnimations("art/characters/animations/death.glb")
 }
 
@@ -90,6 +100,7 @@ func (p *Player) updatePhysical(dt float32) {
 	p.run(dt)
 	p.punch(dt)
 	p.jump(dt)
+	p.grab(dt)
 	p.updateStamina(dt)
 }
 
@@ -99,11 +110,9 @@ func (p *Player) move(dt float32) {
 	rotSpeed := 0.003
 	// TODO: adapt speed depending on terrain difficulty
 	moveSpeed := max(1.0, 10*p.Stamina/p.MaxStamina) * dt
-
-	// 1. Lock cursor for mouse look (call rl.DisableCursor() once at init)
 	mouseDelta := p.game.Input.GetMouseDelta()
 
-	// 2. Yaw & Pitch around the Target (Third-Person style)
+	// Yaw & Pitch around the Target (Third-Person style)
 	// Yaw: horizontal mouse movement
 	if mouseDelta.X != 0 {
 		p.game.Camera.Yaw(-mouseDelta.X*float32(rotSpeed), 1)
@@ -115,7 +124,18 @@ func (p *Player) move(dt float32) {
 		p.game.Camera.Pitch(-mouseDelta.Y*float32(rotSpeed), 1, 1, 0)
 	}
 
-	// 3. Moving
+	// Zoom (Mouse Wheel moves camera closer/farther from target)
+	wheel := rl.GetMouseWheelMove()
+	if wheel != 0 {
+		p.game.Camera.MoveToTarget(-wheel * 2.0)
+	}
+
+	// forbid moving when acting
+	if p.Punching || p.Grabbing {
+		return
+	}
+
+	// Moving
 	// Setting moveInWorldPlane to false would allow flying in the direction you look (CameraFree behavior)
 	if p.game.Input.IsKeyDown(KeyForward) {
 		p.game.Camera.MoveForward(moveSpeed, 1)
@@ -128,12 +148,6 @@ func (p *Player) move(dt float32) {
 	}
 	if p.game.Input.IsKeyDown(KeyLeft) {
 		p.game.Camera.MoveRight(-moveSpeed, 1)
-	}
-
-	// 4. Zoom (Mouse Wheel moves camera closer/farther from target)
-	wheel := rl.GetMouseWheelMove()
-	if wheel != 0 {
-		p.game.Camera.MoveToTarget(-wheel * 2.0)
 	}
 
 	camTarget := p.game.Camera.GetTarget()
@@ -193,6 +207,9 @@ func (p *Player) run(dt float32) {
 }
 
 func (p *Player) punch(dt float32) {
+	if p.Jumping || p.Grabbing {
+		return
+	}
 	if p.Stamina < 1 {
 		return
 	}
@@ -237,6 +254,43 @@ func (p *Player) jump(dt float32) {
 	p.updatePosFromCamTarget()
 }
 
+func (p *Player) grab(dt float32) {
+	if p.Punching || p.Jumping {
+		return
+	}
+	if !p.Grabbing && p.game.Input.IsKeyPressed(KeyGrab) && !p.Bag.IsFull() {
+		p.grabConsumableIdx = p.game.Consumables.DetectConsumable(pos2D(p.Pos), p.Radius, p.game.Camera)
+		if p.grabConsumableIdx == -1 {
+			return
+		}
+		// key pressed, inventory not full and consumable in front of us, start grabbing
+		p.Grabbing = true
+		p.animCurrentFrame = 0
+	}
+	if !p.Grabbing {
+		return
+	}
+
+	grabAnim := p.grabAnim[1]
+	// TODO: we should not use animations index in physical logic,
+	// but instead base the animation index on physical logic
+	if p.animCurrentFrame == (int(grabAnim.KeyframeCount)-1)/2 { // around the time when the crouch is at its maximum
+		// TODO: grab item
+		c, err := p.game.Consumables.RemoveConsumable(pos2D(p.Pos), p.grabConsumableIdx)
+		if err != nil {
+			slog.Error(err.Error())
+			return
+		}
+		p.Bag.AddConsumable(c)
+	}
+
+	if p.animCurrentFrame >= int(grabAnim.KeyframeCount)-1 {
+		// Stop grabbing
+		p.Grabbing = false
+		p.animCurrentFrame = 0
+	}
+}
+
 func (p *Player) updateStamina(dt float32) {
 	switch {
 	case p.Dead:
@@ -259,18 +313,22 @@ func (p *Player) updateAnimations(dt float32) {
 		animPlaying = p.deathAnim
 	case p.Jumping: // must be before running in case of jumping and moving at the same time
 		animPlaying = p.jumpAnim
-	case p.Running:
-		animPlaying = p.runAnim
 	case p.Punching:
 		animPlaying = p.punchAnim
+	case p.Grabbing:
+		animPlaying = p.grabAnim
+	case p.Running:
+		animPlaying = p.runAnim
 	}
 	// With kenney assets, animations run on index 1
 	currentAnim := animPlaying[1]
 	switch {
 	case p.Dead:
 		p.animCurrentFrame = min(p.animCurrentFrame+1, int(currentAnim.KeyframeCount)-2) // plays the animation to the end, no repeat
+	case p.Grabbing:
+		p.animCurrentFrame = min(p.animCurrentFrame+1, int(currentAnim.KeyframeCount)-1) // plays the animation to the end, no repeat
 	default:
-		p.animCurrentFrame = (p.animCurrentFrame + 1) % int(currentAnim.KeyframeCount)
+		p.animCurrentFrame = (p.animCurrentFrame + 1) % int(currentAnim.KeyframeCount) // repeat
 	}
 	p.animator.UpdateModelAnimation(p.Model, currentAnim, float32(p.animCurrentFrame))
 }

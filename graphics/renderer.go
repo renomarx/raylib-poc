@@ -2,6 +2,7 @@ package graphics
 
 import (
 	"log"
+	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game"
@@ -55,6 +56,7 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 	}
 
 	drawPlayerHealthAndStamina(g.GetPlayer())
+	drawPlayerBag(g.GetPlayer())
 }
 
 func drawBasicMap(m *game.MapBasic) {
@@ -145,4 +147,46 @@ func drawPlayerHealthAndStamina(player *game.Player) {
 	// Rectangles are drawn from left-top corner
 	rl.DrawRectangle(60, posY-maxStaminaHeight, 20, maxStaminaHeight, rl.SkyBlue)
 	rl.DrawRectangle(60, posY-staminaHeight, 20, staminaHeight, rl.DarkBlue)
+}
+
+func drawPlayerBag(player *game.Player) {
+	screenHeight := rl.GetScreenHeight()
+	screenWitdh := rl.GetScreenWidth()
+	posX := int32(screenWitdh) - 20
+	posY := int32(screenHeight) - 20
+
+	size := player.Bag.Capacity
+	bagWidth := int32(200)
+	itemWidth := int32(40)
+	itemHeight := int32(40)
+	bagHeight := int32(math.Ceil(float64(size)/float64(bagWidth/itemWidth))) * itemHeight
+
+	transparentGray := rl.LightGray
+	transparentGray.A = 64
+	// Rectangles are drawn from left-top corner
+	rl.DrawRectangle(posX-bagWidth, posY-bagHeight, bagWidth, bagHeight, transparentGray)
+	offsetX := int32(0)
+	offsetY := int32(0)
+	for idx, consumable := range player.Bag.Consumables {
+		// Draw item
+		switch c := consumable.(type) {
+		case *game.Apple:
+			// TODO: draw apple texture, for now only display a red circle
+			appleRadius := float32(18)
+			rl.DrawCircle(posX-bagWidth+offsetX+itemWidth/2, posY-bagHeight+offsetY+itemHeight/2, appleRadius, rl.Red)
+		default:
+			log.Printf("[WARNING] renderer: not supported consumable %v", c)
+		}
+
+		// Draw cursor
+		if idx == player.BagIndex {
+			rl.DrawRectangleLines(posX-bagWidth+offsetX, posY-bagHeight+offsetY, itemWidth, itemHeight, rl.Black)
+		}
+
+		offsetX += itemWidth
+		if (int32(idx+1)*itemWidth)%bagWidth == 0 {
+			offsetY += itemHeight
+			offsetX = 0
+		}
+	}
 }
