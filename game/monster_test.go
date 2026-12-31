@@ -319,8 +319,8 @@ func TestMonsterUpdate(t *testing.T) {
 		monster.Update(dt)
 
 		assert.Equal(t, monsterPos, monster.Pos) // should not have moved
-		assert.Equal(t, true, player.Dead)       // for now, if the monster punches the player, it dies
-		assert.Equal(t, true, monster.Punching)  // the monster finishes punching
+		assert.Equal(t, player.MaxHealth-float32(monster.Strength), player.Health)
+		assert.Equal(t, true, monster.Punching) // the monster finishes punching
 	})
 
 }

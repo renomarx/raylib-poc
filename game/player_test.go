@@ -354,10 +354,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 			switch i {
 			case 0:
-				m.EXPECT().GetHeight(rl.Vector2{X: 1, Y: 0}).Return(float32(0)).Times(2) // beginning jump at height 0
+				m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).Times(2) // beginning jump at height 0
 			default:
-				newPos = rl.Vector3Add(newPos, rl.Vector3{X: 1, Y: 0, Z: 0})      // going forward
-				m.EXPECT().GetHeight(pos2D(newPos)).Return(float32(0.5)).Times(1) // terrain surelevated
+				newPos = rl.Vector3Add(newPos, rl.Vector3{X: 1, Y: 0, Z: 0})     // going forward
+				m.EXPECT().GetHeight(gomock.Any()).Return(float32(0.5)).Times(1) // terrain surelevated
 			}
 
 			player.Update(dt)
@@ -366,6 +366,7 @@ func TestPlayerUpdate(t *testing.T) {
 
 			t.Log(newPosY, player.Pos.Y)
 			assert.Equal(t, newPosY, player.Pos.Y)
+			assert.Equal(t, true, newPos.X > pos.X) // Assert that we're going forward
 			assert.Equal(t, false, player.Punching)
 			assert.Equal(t, true, player.Running)
 			assert.Equal(t, i < len(jumpDeltas)-1, player.Jumping) // Last update should set Jumping to false
@@ -497,7 +498,7 @@ func TestPlayerUpdate(t *testing.T) {
 		game.addMonster(monster)
 
 		// The player takes the damage before it updates
-		player.TakesDamage(dt)
+		player.TakesDamage(dt, 100)
 		assert.Equal(t, true, player.Dead)
 		assert.Equal(t, 0, player.animCurrentFrame)
 

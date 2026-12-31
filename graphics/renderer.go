@@ -49,6 +49,8 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 	case *game.MapPerlinNoise:
 		drawMinimapPerlinNoise(m, g.GetPlayer())
 	}
+
+	drawPlayerHealthAndStamina(g.GetPlayer())
 }
 
 func drawBasicMap(m *game.MapBasic) {
@@ -102,4 +104,24 @@ func drawMinimapPerlinNoise(m *game.MapPerlinNoise, player *game.Player) {
 	rl.DrawRectangleLines(int32(minimapPosX), 20, int32(minimapWidth), int32(minimapHeight), rl.Black)
 	// Draw player position radar
 	rl.DrawRectangle(int32(minimapPosX)+int32(playerX)*playerRadarSize, 20+int32(playerY)*playerRadarSize, playerRadarSize, playerRadarSize, rl.Red)
+}
+
+func drawPlayerHealthAndStamina(player *game.Player) {
+	screenHeight := rl.GetScreenHeight()
+	posY := int32(screenHeight - 20)
+	scale := max(1, int32(screenHeight/1000))
+
+	// Health
+	maxHealthHeight := int32(player.MaxHealth) * scale
+	healthHeight := int32(player.Health) * scale
+	// Rectangles are drawn from left-top corner
+	rl.DrawRectangle(20, posY-maxHealthHeight, 20, maxHealthHeight, rl.Orange)
+	rl.DrawRectangle(20, posY-healthHeight, 20, healthHeight, rl.Red)
+
+	// Stamina
+	maxStaminaHeight := int32(player.MaxStamina) * scale
+	staminaHeight := int32(player.Stamina) * scale
+	// Rectangles are drawn from left-top corner
+	rl.DrawRectangle(60, posY-maxStaminaHeight, 20, maxStaminaHeight, rl.SkyBlue)
+	rl.DrawRectangle(60, posY-staminaHeight, 20, staminaHeight, rl.DarkBlue)
 }

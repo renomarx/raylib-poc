@@ -20,6 +20,12 @@ type Player struct {
 	game            *Game
 
 	// attributes
+	Health     float32
+	MaxHealth  float32
+	Stamina    float32
+	MaxStamina float32
+
+	// actions
 	Dead         bool
 	Running      bool
 	Punching     bool
@@ -41,9 +47,13 @@ type Player struct {
 
 func NewPlayer(pos rl.Vector3) *Player {
 	return &Player{
-		Pos:      pos,
-		Radius:   0.3,
-		animator: &RawAnimator{},
+		Pos:        pos,
+		Radius:     0.3,
+		animator:   &RawAnimator{},
+		Health:     100,
+		MaxHealth:  100,
+		Stamina:    100,
+		MaxStamina: 100,
 	}
 }
 
@@ -80,6 +90,7 @@ func (p *Player) updatePhysical(dt float32) {
 	p.run(dt)
 	p.punch(dt)
 	p.jump(dt)
+	p.updateStamina(dt)
 }
 
 func (p *Player) move(dt float32) {
@@ -87,7 +98,7 @@ func (p *Player) move(dt float32) {
 	oldCamTarget := p.game.Camera.GetTarget() // Store old camera target position
 	rotSpeed := 0.003
 	// TODO: adapt speed depending on terrain difficulty
-	moveSpeed := 10.0 * dt
+	moveSpeed := max(1.0, 10*p.Stamina/p.MaxStamina) * dt
 
 	// 1. Lock cursor for mouse look (call rl.DisableCursor() once at init)
 	mouseDelta := p.game.Input.GetMouseDelta()
@@ -182,20 +193,27 @@ func (p *Player) run(dt float32) {
 }
 
 func (p *Player) punch(dt float32) {
+	if p.Stamina < 1 {
+		return
+	}
 	p.Punching = p.game.Input.IsKeyDown(KeyPunch)
 }
 
-func (p *Player) TakesDamage(dt float32) { // TODO: add damages and health instead of instantaneously die
+func (p *Player) TakesDamage(dt float32, damages int) { // TODO: add damages and health instead of instantaneously die
 	if p.Dead {
 		return
 	}
-	p.Dead = true
-	p.animCurrentFrame = 0
+	p.Health -= float32(damages)
+	if p.Health <= 0 {
+		p.Health = 0
+		p.Dead = true
+		p.animCurrentFrame = 0
+	}
 }
 
 func (p *Player) jump(dt float32) {
-	if p.game.Input.IsKeyPressed(KeyJump) && !p.Jumping {
-		p.jumpVelocity = jumpForce
+	if p.game.Input.IsKeyPressed(KeyJump) && !p.Jumping && p.Stamina >= 1 {
+		p.jumpVelocity = jumpForce * max(1, p.Stamina/p.MaxStamina)
 		p.Jumping = true
 		p.animCurrentFrame = 0
 	}
@@ -217,6 +235,20 @@ func (p *Player) jump(dt float32) {
 	}
 	p.game.Camera.MoveUp(jumpDelta)
 	p.updatePosFromCamTarget()
+}
+
+func (p *Player) updateStamina(dt float32) {
+	switch {
+	case p.Dead:
+	case p.Jumping: // must be before running in case of jumping and moving at the same time
+		p.Stamina = max(0, p.Stamina-0.2)
+	case p.Running:
+		p.Stamina = max(0, p.Stamina-0.1)
+	case p.Punching:
+		p.Stamina = max(0, p.Stamina-0.4)
+	default:
+		p.Stamina = min(p.MaxStamina, p.Stamina+0.5)
+	}
 }
 
 func (p *Player) updateAnimations(dt float32) {

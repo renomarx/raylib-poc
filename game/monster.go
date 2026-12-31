@@ -17,10 +17,13 @@ type Monster struct {
 	randFloat64     func() float64
 
 	// attributes
-	Dead        bool
-	Punching    bool
+	Strength    int
 	punchChance float32 // Percentage of chance, every second, that the monster punches the player when close to him
 	visionRange float32
+
+	// actions
+	Dead     bool
+	Punching bool
 
 	// 3d objects
 	Model            rl.Model
@@ -32,13 +35,14 @@ type Monster struct {
 
 func NewMonster(pos rl.Vector3, rot float32) *Monster {
 	return &Monster{
+		randFloat64:     rand.Float64,
 		Pos:             pos,
 		Rotation:        rot,
 		initialRotation: rot,
 		Radius:          0.3,
 		animator:        &RawAnimator{},
-		punchChance:     15, // 15% chances of punching every second when close to the player
-		randFloat64:     rand.Float64,
+		Strength:        20,
+		punchChance:     40, // 40% chances of punching every second when close to the player
 		visionRange:     10,
 	}
 }
@@ -160,7 +164,7 @@ func (m *Monster) punch(isCloseToPlayer bool, dt float32) {
 	// TODO: we should not use animations index in physical logic,
 	// but instead base the animation index on physical logic
 	if m.animCurrentFrame == (int(animPlaying.KeyframeCount)-1)/2 { // around the time when the punch is at its maximum
-		m.game.player.TakesDamage(dt)
+		m.game.player.TakesDamage(dt, m.Strength)
 	}
 	if m.animCurrentFrame >= int(animPlaying.KeyframeCount)-1 {
 		m.stopPunching(dt)
