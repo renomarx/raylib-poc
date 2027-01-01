@@ -52,6 +52,12 @@ go run .
   f3d art/characters/animations/run.glb --animation-index=1 --verbose
   ```
 
+- Render a model to an image using [f3d](https://f3d.app/):
+
+  ```bash
+  f3d art/consumables/EverythingLibrary_Consumables_002_apple.glb --resolution 600,600 --no-background --output=art/consumables/apple_pic.png
+  ```
+
 ## TODO
 
 - [x] Custom camera
