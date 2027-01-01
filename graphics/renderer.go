@@ -173,14 +173,9 @@ func drawPlayerBag(player *game.Player) {
 	offsetY := int32(0)
 	for idx, consumable := range player.Bag.Consumables {
 		// Draw item
-		switch c := consumable.(type) {
-		case *game.Apple:
-			// TODO: draw apple texture, for now only display a red circle
-			appleRadius := float32(18)
-			rl.DrawCircle(posX-bagWidth+offsetX+itemWidth/2, posY-bagHeight+offsetY+itemHeight/2, appleRadius, rl.Red)
-		default:
-			log.Printf("[WARNING] renderer: not supported consumable %v", c)
-		}
+		imgWidth := consumable.GetPicture().Width
+		scale := float32(itemWidth) / float32(imgWidth)
+		rl.DrawTextureEx(consumable.GetPicture(), rl.Vector2{X: float32(posX - bagWidth + offsetX), Y: float32(posY - bagHeight + offsetY)}, 0, scale, rl.Red)
 
 		// Draw cursor
 		if idx == player.BagIndex {

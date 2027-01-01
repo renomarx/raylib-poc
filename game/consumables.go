@@ -13,6 +13,7 @@ type Consumables map[CellCoord][]Consumable
 type Consumable interface {
 	GetPosition() rl.Vector3
 	GetModel() rl.Model
+	GetPicture() rl.Texture2D
 	GetRadius() float32
 	GetSizeScale() float32
 	GetWeight() Grams
@@ -91,6 +92,7 @@ func (c Consumables) RemoveConsumable(pos2d rl.Vector2, idx int) (Consumable, er
 type Apple struct {
 	pos       rl.Vector3
 	model     rl.Model
+	picture   rl.Texture2D
 	radius    float32
 	sizeScale float32
 	weight    Grams
@@ -107,7 +109,10 @@ func NewApple(pos rl.Vector3) *Apple {
 
 func (a *Apple) Load(shader rl.Shader) {
 	a.model = assets.LoadModel("art/consumables/EverythingLibrary_Consumables_002_apple.glb")
+	// TODO: load the texture and affect it to the model
+	// a.model.GetMaterials()[1].GetMap(rl.MapDiffuse).Texture = a.texture
 	a.model.Materials.Shader = shader
+	a.picture = assets.LoadTexture("art/consumables/apple.png")
 }
 
 func (a *Apple) GetPosition() rl.Vector3 {
@@ -116,6 +121,10 @@ func (a *Apple) GetPosition() rl.Vector3 {
 
 func (a *Apple) GetModel() rl.Model {
 	return a.model
+}
+
+func (a *Apple) GetPicture() rl.Texture2D {
+	return a.picture
 }
 
 func (a *Apple) GetRadius() float32 {
