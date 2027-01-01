@@ -1,6 +1,7 @@
 package graphics
 
 import (
+	"image/color"
 	"log"
 	"math"
 
@@ -105,7 +106,8 @@ func drawConsumables(consumables game.Consumables) {
 }
 
 func drawApple(apple *game.Apple) {
-	rl.DrawModel(apple.GetModel(), apple.GetPosition(), apple.GetSizeScale(), rl.Red)
+	redApple := color.RGBA{R: 199, G: 55, B: 47, A: 255}
+	rl.DrawModel(apple.GetModel(), apple.GetPosition(), apple.GetSizeScale(), redApple)
 }
 
 func drawBasicMinimap(m *game.MapBasic) {
@@ -175,11 +177,11 @@ func drawPlayerBag(player *game.Player) {
 		// Draw item
 		imgWidth := consumable.GetPicture().Width
 		scale := float32(itemWidth) / float32(imgWidth)
-		rl.DrawTextureEx(consumable.GetPicture(), rl.Vector2{X: float32(posX - bagWidth + offsetX), Y: float32(posY - bagHeight + offsetY)}, 0, scale, rl.Red)
+		rl.DrawTextureEx(consumable.GetPicture(), rl.Vector2{X: float32(posX - bagWidth + offsetX), Y: float32(posY - bagHeight + offsetY)}, 0, scale, rl.White)
 
 		// Draw cursor
 		if idx == player.BagIndex {
-			rl.DrawRectangleLines(posX-bagWidth+offsetX, posY-bagHeight+offsetY, itemWidth, itemHeight, rl.Black)
+			rl.DrawRectangleLines(posX-bagWidth+offsetX, posY-bagHeight+offsetY, itemWidth, itemHeight, rl.Green)
 		}
 
 		offsetX += itemWidth
