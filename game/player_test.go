@@ -35,6 +35,7 @@ func TestPlayerUpdate(t *testing.T) {
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
+		player.Stamina = 99.9
 
 		m.EXPECT().CheckCollision(player).Return(false).Times(1)
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
@@ -47,6 +48,7 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.Equal(t, false, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
+		assert.EqualFloat(t, 100, player.Stamina)
 	})
 
 	t.Run("going_forward", func(t *testing.T) {
@@ -79,6 +81,7 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.Equal(t, true, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
+		assert.EqualFloat(t, 99.9, player.Stamina)
 	})
 
 	t.Run("going_forward_on_different_ground_level", func(t *testing.T) {
@@ -238,6 +241,7 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.Equal(t, false, player.Running)
 		assert.Equal(t, true, player.Punching)
 		assert.Equal(t, false, player.Jumping)
+		assert.EqualFloat(t, 99.6, player.Stamina)
 	})
 
 	t.Run("jump", func(t *testing.T) {
@@ -268,6 +272,7 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.Equal(t, false, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, true, player.Jumping)
+		assert.EqualFloat(t, 99.8, player.Stamina)
 	})
 
 	t.Run("jump_loop", func(t *testing.T) {
@@ -313,6 +318,7 @@ func TestPlayerUpdate(t *testing.T) {
 			assert.Equal(t, false, player.Punching)
 			assert.Equal(t, i < len(jumpDeltas)-1, player.Jumping) // Last update should set Jumping to false
 		}
+		assert.EqualFloat(t, 98.9, player.Stamina)
 	})
 
 	t.Run("jump_loop_forward_with_height_difference", func(t *testing.T) {
@@ -371,6 +377,7 @@ func TestPlayerUpdate(t *testing.T) {
 			assert.Equal(t, true, player.Running)
 			assert.Equal(t, i < len(jumpDeltas)-1, player.Jumping) // Last update should set Jumping to false
 		}
+		assert.EqualFloat(t, 98.3, player.Stamina)
 	})
 
 	t.Run("collision_with_map_obstacles", func(t *testing.T) {
@@ -499,12 +506,14 @@ func TestPlayerUpdate(t *testing.T) {
 
 		// The player takes the damage before it updates
 		player.TakesDamage(dt, 100)
+		assert.EqualFloat(t, 0, player.Health)
 		assert.Equal(t, true, player.Dead)
 		assert.Equal(t, 0, player.animCurrentFrame)
 
 		// Then, at player update, only the death animation should play
 		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.deathAnim[1], float32(1)).Times(1)
 		player.Update(dt)
+		assert.EqualFloat(t, 0, player.Health)
 		assert.Equal(t, true, player.Dead)
 	})
 }
