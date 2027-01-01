@@ -10,6 +10,17 @@ import (
 
 type Consumables map[CellCoord][]Consumable
 
+type Consumable interface {
+	GetPosition() rl.Vector3
+	GetModel() rl.Model
+	GetRadius() float32
+	GetSizeScale() float32
+	GetWeight() Grams
+	Affect(player *Player)
+}
+
+type Grams int
+
 func NewConsumables() Consumables {
 	return make(map[CellCoord][]Consumable)
 }
@@ -22,14 +33,19 @@ func (c Consumables) Generate(number int, m Map, shader rl.Shader) {
 		// TODO: eliminate if a consumable is already present too close: use cellCoord * 10 ?
 		apple := NewApple(pos) // For now, only apples
 		apple.Load(shader)
-		cellCoord := CellCoord{
-			X: int(pos.X),
-			Z: int(pos.Z),
-		}
-		cell := c[cellCoord]
-		c[cellCoord] = append(cell, apple)
+		c.AddConsumable(apple)
 		generated++
 	}
+}
+
+func (cs Consumables) AddConsumable(c Consumable) {
+	pos := c.GetPosition()
+	cellCoord := CellCoord{
+		X: int(pos.X),
+		Z: int(pos.Z),
+	}
+	cell := cs[cellCoord]
+	cs[cellCoord] = append(cell, c)
 }
 
 // DetectConsumable returns the index of the first consumable at reach and targeted by the camera
@@ -70,17 +86,6 @@ func (c Consumables) RemoveConsumable(pos2d rl.Vector2, idx int) (Consumable, er
 
 	return consumable, nil
 }
-
-type Consumable interface {
-	GetPosition() rl.Vector3
-	GetModel() rl.Model
-	GetRadius() float32
-	GetSizeScale() float32
-	GetWeight() Grams
-	Affect(player *Player)
-}
-
-type Grams int
 
 // APPLE
 type Apple struct {

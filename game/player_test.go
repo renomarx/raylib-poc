@@ -51,7 +51,7 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.EqualFloat(t, 100, player.Stamina)
 	})
 
-	t.Run("going_forward", func(t *testing.T) {
+	t.Run("going_forward_with_half_stamina", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
 		animatorMock := NewMockAnimator(ctrl)
@@ -65,8 +65,9 @@ func TestPlayerUpdate(t *testing.T) {
 		m := NewMockMap(ctrl)
 		game := newTestGame(inputStub, cameraStub, m)
 		game.setPlayer(player)
+		player.Stamina = 50
 
-		newPos := rl.NewVector3(1.0, 0, 0)
+		newPos := rl.NewVector3(0.5, 0, 0) // Speed is divided by 2
 
 		inputStub.KeysDown = append(inputStub.KeysDown, KeyForward)
 
@@ -81,7 +82,7 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.Equal(t, true, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
-		assert.EqualFloat(t, 99.9, player.Stamina)
+		assert.EqualFloat(t, 49.9, player.Stamina)
 	})
 
 	t.Run("going_forward_on_different_ground_level", func(t *testing.T) {
@@ -482,6 +483,192 @@ func TestPlayerUpdate(t *testing.T) {
 			assert.Equal(t, true, player.Running)
 			assert.Equal(t, false, player.Punching)
 			assert.Equal(t, false, player.Jumping)
+		})
+	})
+
+	t.Run("grab_loop", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		animatorMock := NewMockAnimator(ctrl)
+		pos := rl.NewVector3(0, 0, 0)
+		player := NewPlayer(pos)
+		player.animator = animatorMock
+		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
+		player.grabAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'g', 'r', 'a', 'b'}}}
+
+		cameraStub := NewCameraStub(pos)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraStub, m)
+		game.setPlayer(player)
+
+		m.EXPECT().CheckCollision(player).Return(false).AnyTimes()
+		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
+
+		inputStub.KeysPressed = append(inputStub.KeysPressed, KeyGrab)
+
+		apple := NewApple(rl.NewVector3(0.1, 0, 0)) // right in front of the user
+		game.Consumables.AddConsumable(apple)
+
+		for i := range player.grabAnim[1].KeyframeCount {
+			t.Logf("jump loop %d", i)
+
+			animFrame := float32(i + 1)
+			animPlaying := player.grabAnim[1]
+			if i == player.grabAnim[1].KeyframeCount-1 { // TODO: for now, last update plays the idle animation instead of the grab one - we must fix that
+				animFrame = 1
+				animPlaying = player.idleAnim[1]
+			}
+			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), animPlaying, animFrame).Times(1)
+
+			player.Update(dt)
+		}
+		assert.EqualFloat(t, 100, player.Stamina) // grabbing does not consume any stamina
+		assert.Equal(t, 1, len(player.Bag.Consumables))
+	})
+
+	t.Run("try_to_grab_but_inventory_is_full", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		animatorMock := NewMockAnimator(ctrl)
+		pos := rl.NewVector3(0, 0, 0)
+		player := NewPlayer(pos)
+		player.animator = animatorMock
+		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
+
+		cameraStub := NewCameraStub(pos)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraStub, m)
+		game.setPlayer(player)
+		player.Bag.Capacity = 0 // No room for anything in the bag. Pretty useless bag
+
+		m.EXPECT().CheckCollision(player).Return(false).AnyTimes()
+		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
+
+		inputStub.KeysPressed = append(inputStub.KeysPressed, KeyGrab)
+
+		apple := NewApple(rl.NewVector3(0.1, 0, 0)) // right in front of the user
+		game.Consumables.AddConsumable(apple)
+
+		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.idleAnim[1], float32(1)).Times(1)
+
+		player.Update(dt)
+
+		assert.EqualFloat(t, 100, player.Stamina) // grabbing does not consume any stamina
+		assert.Equal(t, 0, len(player.Bag.Consumables))
+	})
+
+	t.Run("try_to_grab_but_apple_is_too_far_away", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		animatorMock := NewMockAnimator(ctrl)
+		pos := rl.NewVector3(0, 0, 0)
+		player := NewPlayer(pos)
+		player.animator = animatorMock
+		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
+
+		cameraStub := NewCameraStub(pos)
+		inputStub := &InputStub{}
+		m := NewMockMap(ctrl)
+		game := newTestGame(inputStub, cameraStub, m)
+		game.setPlayer(player)
+
+		m.EXPECT().CheckCollision(player).Return(false).AnyTimes()
+		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
+
+		inputStub.KeysPressed = append(inputStub.KeysPressed, KeyGrab)
+
+		apple := NewApple(rl.NewVector3(1, 0, 0)) // far in front of the user
+		game.Consumables.AddConsumable(apple)
+
+		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.idleAnim[1], float32(1)).Times(1)
+
+		player.Update(dt)
+
+		assert.EqualFloat(t, 100, player.Stamina) // grabbing does not consume any stamina
+		assert.Equal(t, 0, len(player.Bag.Consumables))
+	})
+
+	t.Run("consume", func(t *testing.T) {
+		t.Run("first_apple_in_inventory", func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+
+			animatorMock := NewMockAnimator(ctrl)
+			pos := rl.NewVector3(0, 0, 0)
+			player := NewPlayer(pos)
+			player.animator = animatorMock
+			player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
+
+			cameraStub := NewCameraStub(pos)
+			inputStub := &InputStub{}
+			m := NewMockMap(ctrl)
+			game := newTestGame(inputStub, cameraStub, m)
+			game.setPlayer(player)
+
+			player.Health = 50 // player in bad shape
+
+			for range player.Bag.Capacity {
+				apple := NewApple(pos)
+				player.Bag.AddConsumable(apple)
+			}
+
+			m.EXPECT().CheckCollision(player).Return(false).AnyTimes()
+			m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
+
+			inputStub.KeysPressed = append(inputStub.KeysPressed, KeyInventoryConsume)
+
+			apple := NewApple(rl.NewVector3(1, 0, 0)) // far in front of the user
+			game.Consumables.AddConsumable(apple)
+
+			// No animation for consuming, playing idle
+			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.idleAnim[1], float32(1)).Times(1)
+
+			player.Update(dt)
+
+			assert.EqualFloat(t, 100, player.Stamina) // consuming an apple does not consume any stamina
+			assert.EqualFloat(t, 70, player.Health)   // consuming an apple regenerates player's health
+			assert.Equal(t, 9, len(player.Bag.Consumables))
+		})
+		t.Run("select_second_apple_in_inventory_and_consume_it", func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+
+			animatorMock := NewMockAnimator(ctrl)
+			pos := rl.NewVector3(0, 0, 0)
+			player := NewPlayer(pos)
+			player.animator = animatorMock
+			player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
+
+			cameraStub := NewCameraStub(pos)
+			inputStub := &InputStub{}
+			m := NewMockMap(ctrl)
+			game := newTestGame(inputStub, cameraStub, m)
+			game.setPlayer(player)
+
+			player.Health = 50 // player in bad shape
+
+			for range player.Bag.Capacity {
+				apple := NewApple(pos)
+				player.Bag.AddConsumable(apple)
+			}
+
+			m.EXPECT().CheckCollision(player).Return(false).AnyTimes()
+			m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
+
+			inputStub.KeysPressed = append(inputStub.KeysPressed, KeyInventoryRight)
+			inputStub.KeysPressed = append(inputStub.KeysPressed, KeyInventoryConsume)
+
+			apple := NewApple(rl.NewVector3(1, 0, 0)) // far in front of the user
+			game.Consumables.AddConsumable(apple)
+
+			// No animation for consuming, playing idle
+			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.idleAnim[1], float32(1)).Times(1)
+
+			player.Update(dt)
+
+			assert.EqualFloat(t, 100, player.Stamina) // consuming an apple does not consume any stamina
+			assert.EqualFloat(t, 70, player.Health)   // consuming an apple regenerates player's health
+			assert.Equal(t, 9, len(player.Bag.Consumables))
 		})
 	})
 

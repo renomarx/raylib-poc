@@ -70,7 +70,7 @@ go run .
 - [x] Add directionnal light
 - [x] Trees & co, with collisions
 - [x] Inventory & grabbing consumables
-- [ ] Refacto: cover all player actions with unit tests
+- [X] Add unit tests: cover all player actions with unit tests
 - [ ] Multiple monsters with random aparitions
 - [ ] Character progression
 - [ ] Save & load
