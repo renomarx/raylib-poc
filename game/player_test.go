@@ -24,10 +24,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("idle", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 		cameraStub := NewCameraStub(pos)
@@ -40,11 +38,10 @@ func TestPlayerUpdate(t *testing.T) {
 		m.EXPECT().CheckCollision(player).Return(false).Times(1)
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.idleAnim[1], float32(1)).Times(1)
-
 		player.Update(dt)
 
 		assert.Equal(t, rl.Vector3{X: pos.X, Y: pos.Y, Z: pos.Z}, player.Pos)
+		assert.Equal(t, player.idleAnim[1], player.currentAnim)
 		assert.Equal(t, false, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
@@ -54,10 +51,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("going_forward_with_half_stamina", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 		cameraStub := NewCameraStub(pos)
@@ -74,11 +69,10 @@ func TestPlayerUpdate(t *testing.T) {
 		m.EXPECT().CheckCollision(player).Return(false).Times(1)
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
-
 		player.Update(dt)
 
 		assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y, Z: newPos.Z}, player.Pos)
+		assert.Equal(t, player.runAnim[1], player.currentAnim)
 		assert.Equal(t, true, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
@@ -88,10 +82,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("going_forward_on_different_ground_level", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 		cameraStub := NewCameraStub(pos)
@@ -107,11 +99,10 @@ func TestPlayerUpdate(t *testing.T) {
 		m.EXPECT().CheckCollision(player).Return(false).Times(1)
 		m.EXPECT().GetHeight(rl.NewVector2(1, 0)).Return(float32(0.5)).Times(1) // going up
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
-
 		player.Update(dt)
 
 		assert.Equal(t, rl.Vector3{X: newPos.X, Y: 0.5, Z: newPos.Z}, player.Pos)
+		assert.Equal(t, player.runAnim[1], player.currentAnim)
 		assert.Equal(t, true, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
@@ -120,10 +111,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("going_backward", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 		cameraStub := NewCameraStub(pos)
@@ -139,11 +128,10 @@ func TestPlayerUpdate(t *testing.T) {
 		m.EXPECT().CheckCollision(player).Return(false).Times(1)
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
-
 		player.Update(dt)
 
 		assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y, Z: newPos.Z}, player.Pos)
+		assert.Equal(t, player.runAnim[1], player.currentAnim)
 		assert.Equal(t, true, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
@@ -152,10 +140,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("going_left", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 		cameraStub := NewCameraStub(pos)
@@ -171,11 +157,10 @@ func TestPlayerUpdate(t *testing.T) {
 		m.EXPECT().CheckCollision(player).Return(false).Times(1)
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
-
 		player.Update(dt)
 
 		assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y, Z: newPos.Z}, player.Pos)
+		assert.Equal(t, player.runAnim[1], player.currentAnim)
 		assert.Equal(t, true, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
@@ -184,10 +169,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("going_right", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 		cameraStub := NewCameraStub(pos)
@@ -203,13 +186,12 @@ func TestPlayerUpdate(t *testing.T) {
 		m.EXPECT().CheckCollision(player).Return(false).Times(1)
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
-
 		game.setPlayer(player)
 
 		player.Update(dt)
 
 		assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y, Z: newPos.Z}, player.Pos)
+		assert.Equal(t, player.runAnim[1], player.currentAnim)
 		assert.Equal(t, true, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
@@ -218,10 +200,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("punch", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.punchAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 		cameraStub := NewCameraStub(pos)
@@ -235,10 +215,9 @@ func TestPlayerUpdate(t *testing.T) {
 		m.EXPECT().CheckCollision(player).Return(false).Times(1)
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.punchAnim[1], float32(1)).Times(1)
-
 		player.Update(dt)
 
+		assert.Equal(t, player.punchAnim[1], player.currentAnim)
 		assert.Equal(t, false, player.Running)
 		assert.Equal(t, true, player.Punching)
 		assert.Equal(t, false, player.Jumping)
@@ -248,10 +227,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("jump", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.jumpAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 		cameraStub := NewCameraStub(pos)
@@ -265,11 +242,10 @@ func TestPlayerUpdate(t *testing.T) {
 		m.EXPECT().CheckCollision(player).Return(false).Times(1)
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.jumpAnim[1], float32(1)).Times(1)
-
 		player.Update(dt)
 
 		assert.Equal(t, 1.0, player.Pos.Y)
+		assert.Equal(t, player.jumpAnim[1], player.currentAnim)
 		assert.Equal(t, false, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, true, player.Jumping)
@@ -279,10 +255,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("jump_loop", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
 		player.jumpAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'j', 'u', 'm', 'p'}}}
 
@@ -308,13 +282,14 @@ func TestPlayerUpdate(t *testing.T) {
 				animFrame = 1
 				animPlaying = player.idleAnim[1]
 			}
-			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), animPlaying, animFrame).Times(1)
 
 			player.Update(dt)
 
 			newPosY += jumpDeltas[i]
 
 			assert.Equal(t, newPosY, player.Pos.Y)
+			assert.Equal(t, animPlaying, player.currentAnim)
+			assert.Equal(t, animFrame, float32(player.animCurrentFrame))
 			assert.Equal(t, false, player.Running)
 			assert.Equal(t, false, player.Punching)
 			assert.Equal(t, i < len(jumpDeltas)-1, player.Jumping) // Last update should set Jumping to false
@@ -325,10 +300,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("jump_loop_forward_with_height_difference", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'r', 'u', 'n'}}}
 		player.jumpAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'j', 'u', 'm', 'p'}}}
@@ -357,7 +330,6 @@ func TestPlayerUpdate(t *testing.T) {
 				animFrame = 1
 				animPlaying = player.runAnim[1]
 			}
-			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), animPlaying, animFrame).Times(1)
 
 			switch i {
 			case 0:
@@ -373,6 +345,8 @@ func TestPlayerUpdate(t *testing.T) {
 
 			t.Log(newPosY, player.Pos.Y)
 			assert.Equal(t, newPosY, player.Pos.Y)
+			assert.Equal(t, animPlaying, player.currentAnim)
+			assert.Equal(t, animFrame, float32(player.animCurrentFrame))
 			assert.Equal(t, true, newPos.X > pos.X) // Assert that we're going forward
 			assert.Equal(t, false, player.Punching)
 			assert.Equal(t, true, player.Running)
@@ -384,10 +358,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("collision_with_map_obstacles", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 		cameraStub := NewCameraStub(pos)
@@ -402,11 +374,10 @@ func TestPlayerUpdate(t *testing.T) {
 
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
-
 		player.Update(dt)
 
 		assert.Equal(t, rl.Vector3{X: pos.X, Y: pos.Y, Z: pos.Z}, player.Pos)
+		assert.Equal(t, player.runAnim[1], player.currentAnim)
 		assert.Equal(t, true, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
@@ -416,10 +387,8 @@ func TestPlayerUpdate(t *testing.T) {
 		t.Run("collision", func(t *testing.T) {
 			ctrl := gomock.NewController(t)
 
-			animatorMock := NewMockAnimator(ctrl)
 			pos := rl.NewVector3(0, 0, 0)
 			player := NewPlayer(pos)
-			player.animator = animatorMock
 			player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 			cameraStub := NewCameraStub(pos)
@@ -437,11 +406,10 @@ func TestPlayerUpdate(t *testing.T) {
 			m.EXPECT().CheckCollision(player).Return(false).Times(1)
 			m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
-
 			player.Update(dt)
 
 			assert.Equal(t, rl.Vector3{X: pos.X, Y: pos.Y, Z: pos.Z}, player.Pos)
+			assert.Equal(t, player.runAnim[1], player.currentAnim)
 			assert.Equal(t, true, player.Running)
 			assert.Equal(t, false, player.Punching)
 			assert.Equal(t, false, player.Jumping)
@@ -450,10 +418,8 @@ func TestPlayerUpdate(t *testing.T) {
 		t.Run("no_collision", func(t *testing.T) {
 			ctrl := gomock.NewController(t)
 
-			animatorMock := NewMockAnimator(ctrl)
 			pos := rl.NewVector3(0, 0, 0)
 			player := NewPlayer(pos)
-			player.animator = animatorMock
 			player.runAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 			cameraStub := NewCameraStub(pos)
@@ -473,13 +439,12 @@ func TestPlayerUpdate(t *testing.T) {
 			m.EXPECT().CheckCollision(player).Return(false).Times(1)
 			m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.runAnim[1], float32(1)).Times(1)
-
 			game.setPlayer(player)
 
 			player.Update(dt)
 
 			assert.Equal(t, rl.Vector3{X: newPos.X, Y: newPos.Y, Z: newPos.Z}, player.Pos)
+			assert.Equal(t, player.runAnim[1], player.currentAnim)
 			assert.Equal(t, true, player.Running)
 			assert.Equal(t, false, player.Punching)
 			assert.Equal(t, false, player.Jumping)
@@ -489,10 +454,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("grab_loop", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
 		player.grabAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'g', 'r', 'a', 'b'}}}
 
@@ -519,9 +482,11 @@ func TestPlayerUpdate(t *testing.T) {
 				animFrame = 1
 				animPlaying = player.idleAnim[1]
 			}
-			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), animPlaying, animFrame).Times(1)
 
 			player.Update(dt)
+
+			assert.Equal(t, animPlaying, player.currentAnim)
+			assert.Equal(t, animFrame, float32(player.animCurrentFrame))
 		}
 		assert.EqualFloat(t, 100, player.Stamina) // grabbing does not consume any stamina
 		assert.Equal(t, 1, len(player.Bag.Consumables))
@@ -530,10 +495,8 @@ func TestPlayerUpdate(t *testing.T) {
 	t.Run("try_to_grab_but_inventory_is_full", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
 
 		cameraStub := NewCameraStub(pos)
@@ -551,21 +514,18 @@ func TestPlayerUpdate(t *testing.T) {
 		apple := NewApple(rl.NewVector3(0.1, 0, 0)) // right in front of the user
 		game.Consumables.AddConsumable(apple)
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.idleAnim[1], float32(1)).Times(1)
-
 		player.Update(dt)
 
 		assert.EqualFloat(t, 100, player.Stamina) // grabbing does not consume any stamina
 		assert.Equal(t, 0, len(player.Bag.Consumables))
+		assert.Equal(t, player.idleAnim[1], player.currentAnim)
 	})
 
 	t.Run("try_to_grab_but_apple_is_too_far_away", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 0, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
 
 		cameraStub := NewCameraStub(pos)
@@ -582,22 +542,19 @@ func TestPlayerUpdate(t *testing.T) {
 		apple := NewApple(rl.NewVector3(1, 0, 0)) // far in front of the user
 		game.Consumables.AddConsumable(apple)
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.idleAnim[1], float32(1)).Times(1)
-
 		player.Update(dt)
 
 		assert.EqualFloat(t, 100, player.Stamina) // grabbing does not consume any stamina
 		assert.Equal(t, 0, len(player.Bag.Consumables))
+		assert.Equal(t, player.idleAnim[1], player.currentAnim)
 	})
 
 	t.Run("consume", func(t *testing.T) {
 		t.Run("first_apple_in_inventory", func(t *testing.T) {
 			ctrl := gomock.NewController(t)
 
-			animatorMock := NewMockAnimator(ctrl)
 			pos := rl.NewVector3(0, 0, 0)
 			player := NewPlayer(pos)
-			player.animator = animatorMock
 			player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
 
 			cameraStub := NewCameraStub(pos)
@@ -621,22 +578,18 @@ func TestPlayerUpdate(t *testing.T) {
 			apple := NewApple(rl.NewVector3(1, 0, 0)) // far in front of the user
 			game.Consumables.AddConsumable(apple)
 
-			// No animation for consuming, playing idle
-			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.idleAnim[1], float32(1)).Times(1)
-
 			player.Update(dt)
 
 			assert.EqualFloat(t, 100, player.Stamina) // consuming an apple does not consume any stamina
 			assert.EqualFloat(t, 70, player.Health)   // consuming an apple regenerates player's health
 			assert.Equal(t, 9, len(player.Bag.Consumables))
+			assert.Equal(t, player.idleAnim[1], player.currentAnim) // No animation for consuming, playing idle
 		})
 		t.Run("select_second_apple_in_inventory_and_consume_it", func(t *testing.T) {
 			ctrl := gomock.NewController(t)
 
-			animatorMock := NewMockAnimator(ctrl)
 			pos := rl.NewVector3(0, 0, 0)
 			player := NewPlayer(pos)
-			player.animator = animatorMock
 			player.idleAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10, Name: [32]uint8{'i', 'd', 'l', 'e'}}}
 
 			cameraStub := NewCameraStub(pos)
@@ -661,24 +614,20 @@ func TestPlayerUpdate(t *testing.T) {
 			apple := NewApple(rl.NewVector3(1, 0, 0)) // far in front of the user
 			game.Consumables.AddConsumable(apple)
 
-			// No animation for consuming, playing idle
-			animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.idleAnim[1], float32(1)).Times(1)
-
 			player.Update(dt)
 
 			assert.EqualFloat(t, 100, player.Stamina) // consuming an apple does not consume any stamina
 			assert.EqualFloat(t, 70, player.Health)   // consuming an apple regenerates player's health
 			assert.Equal(t, 9, len(player.Bag.Consumables))
+			assert.Equal(t, player.idleAnim[1], player.currentAnim) // No animation for consuming, playing idle
 		})
 	})
 
 	t.Run("takes_damages_and_dies", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 
-		animatorMock := NewMockAnimator(ctrl)
 		pos := rl.NewVector3(0, 1.2, 0)
 		player := NewPlayer(pos)
-		player.animator = animatorMock
 		player.deathAnim = []rl.ModelAnimation{{}, {KeyframeCount: 10}}
 
 		cameraStub := NewCameraStub(pos)
@@ -697,9 +646,9 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.Equal(t, true, player.Dead)
 		assert.Equal(t, 0, player.animCurrentFrame)
 
-		// Then, at player update, only the death animation should play
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), player.deathAnim[1], float32(1)).Times(1)
 		player.Update(dt)
+
+		assert.Equal(t, player.deathAnim[1], player.currentAnim) // Then, at player update, only the death animation should play
 		assert.EqualFloat(t, 0, player.Health)
 		assert.Equal(t, true, player.Dead)
 	})

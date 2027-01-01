@@ -25,8 +25,6 @@ func TestMonsterUpdate(t *testing.T) {
 		game.setPlayer(player)
 
 		monster := NewMonster(rl.NewVector3(-6, 0, 6), 0)
-		animatorMock := NewMockAnimator(ctrl)
-		monster.animator = animatorMock
 
 		monster.anims = []rl.ModelAnimation{
 			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
@@ -42,11 +40,10 @@ func TestMonsterUpdate(t *testing.T) {
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes()         // No obstacle between monster and player
 		m.EXPECT().GetHeight(gomock.Any()).Return(float32(0)).AnyTimes() // flat ground
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[6], float32(1)) // Running
-
 		monster.Update(dt)
 
 		assert.Equal(t, rl.NewVector3(-5.95, 0, 6), monster.Pos)
+		assert.Equal(t, 6, monster.animIndex) // Running
 		assert.Equal(t, false, monster.Dead)
 	})
 
@@ -63,8 +60,6 @@ func TestMonsterUpdate(t *testing.T) {
 		game.setPlayer(player)
 
 		monster := NewMonster(rl.NewVector3(-12, 1.2, 6), 0)
-		animatorMock := NewMockAnimator(ctrl)
-		monster.animator = animatorMock
 
 		monster.anims = []rl.ModelAnimation{
 			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
@@ -77,11 +72,10 @@ func TestMonsterUpdate(t *testing.T) {
 		}
 		game.addMonster(monster)
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[0], float32(1)) // Dancing
-
 		monster.Update(dt)
 
 		assert.Equal(t, rl.NewVector3(-12, 1.2, 6), monster.Pos)
+		assert.Equal(t, 0, monster.animIndex) // Dancing
 		assert.Equal(t, false, monster.Dead)
 	})
 
@@ -98,8 +92,6 @@ func TestMonsterUpdate(t *testing.T) {
 		game.setPlayer(player)
 
 		monster := NewMonster(rl.NewVector3(-6, 1.2, 6), 0)
-		animatorMock := NewMockAnimator(ctrl)
-		monster.animator = animatorMock
 
 		monster.anims = []rl.ModelAnimation{
 			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
@@ -115,11 +107,10 @@ func TestMonsterUpdate(t *testing.T) {
 		m.EXPECT().IsClear(gomock.Any()).Return(true).Times(4) // No obstacle between monster and player
 		m.EXPECT().IsClear(gomock.Any()).Return(false).AnyTimes()
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[0], float32(1)) // Dancing
-
 		monster.Update(dt)
 
 		assert.Equal(t, rl.NewVector3(-6, 1.2, 6), monster.Pos)
+		assert.Equal(t, 0, monster.animIndex) // Dancing
 		assert.Equal(t, false, monster.Dead)
 	})
 
@@ -137,8 +128,6 @@ func TestMonsterUpdate(t *testing.T) {
 
 		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
 		monster := NewMonster(monsterPos, 0)
-		animatorMock := NewMockAnimator(ctrl)
-		monster.animator = animatorMock
 		monster.randFloat64 = func() float64 { return 1 } // 0% probability of monster punching
 
 		monster.anims = []rl.ModelAnimation{
@@ -154,11 +143,10 @@ func TestMonsterUpdate(t *testing.T) {
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[0], float32(1)) // Dancing
-
 		monster.Update(dt)
 
 		assert.Equal(t, monsterPos, monster.Pos) // should not have moved
+		assert.Equal(t, 0, monster.animIndex)    // Dancing
 		assert.Equal(t, false, monster.Dead)
 	})
 
@@ -177,8 +165,6 @@ func TestMonsterUpdate(t *testing.T) {
 
 		monsterPos := rl.NewVector3(0.3, 1.2, 0.1) // The player is looking at the monster
 		monster := NewMonster(monsterPos, 0)
-		animatorMock := NewMockAnimator(ctrl)
-		monster.animator = animatorMock
 
 		monster.anims = []rl.ModelAnimation{
 			{KeyframeCount: 10, Name: [32]uint8{'d', 'a', 'n', 'c', 'i', 'n', 'g'}},
@@ -193,11 +179,10 @@ func TestMonsterUpdate(t *testing.T) {
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[1], float32(1)) // Dying
-
 		monster.Update(dt)
 
 		assert.Equal(t, monsterPos, monster.Pos) // should not have moved
+		assert.Equal(t, 1, monster.animIndex)    // Dying
 		assert.Equal(t, true, monster.Dead)
 	})
 
@@ -216,8 +201,6 @@ func TestMonsterUpdate(t *testing.T) {
 
 		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3) // The player is not looking at the monster
 		monster := NewMonster(monsterPos, 0)
-		animatorMock := NewMockAnimator(ctrl)
-		monster.animator = animatorMock
 		monster.randFloat64 = func() float64 { return 1 } // 0% probability of monster punching
 
 		monster.anims = []rl.ModelAnimation{
@@ -233,11 +216,10 @@ func TestMonsterUpdate(t *testing.T) {
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[0], float32(1)) // Dancing
-
 		monster.Update(dt)
 
 		assert.Equal(t, monsterPos, monster.Pos) // should not have moved
+		assert.Equal(t, 0, monster.animIndex)    // Dancing
 		assert.Equal(t, false, monster.Dead)
 	})
 
@@ -255,8 +237,6 @@ func TestMonsterUpdate(t *testing.T) {
 
 		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
 		monster := NewMonster(monsterPos, 0)
-		animatorMock := NewMockAnimator(ctrl)
-		monster.animator = animatorMock
 		monster.randFloat64 = func() float64 { return 0 } // 100% probability of punching
 
 		monster.anims = []rl.ModelAnimation{
@@ -272,11 +252,10 @@ func TestMonsterUpdate(t *testing.T) {
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[5], float32(1)) // Punching
-
 		monster.Update(dt)
 
 		assert.Equal(t, monsterPos, monster.Pos) // should not have moved
+		assert.Equal(t, 5, monster.animIndex)    // Punching
 		assert.Equal(t, false, monster.Dead)
 		assert.Equal(t, false, player.Dead) // the punch just began, the player does not take damage
 	})
@@ -295,8 +274,6 @@ func TestMonsterUpdate(t *testing.T) {
 
 		monsterPos := rl.NewVector3(-0.3, 1.2, 0.3)
 		monster := NewMonster(monsterPos, 0)
-		animatorMock := NewMockAnimator(ctrl)
-		monster.animator = animatorMock
 		monster.randFloat64 = func() float64 { return 0 } // 100% probability of punching
 		monster.Punching = true
 		monster.animCurrentFrame = 4 // Max of the animation, the player takes the damages
@@ -314,11 +291,10 @@ func TestMonsterUpdate(t *testing.T) {
 
 		m.EXPECT().IsClear(gomock.Any()).Return(true).AnyTimes() // No obstacle between monster and player
 
-		animatorMock.EXPECT().UpdateModelAnimation(gomock.Any(), monster.anims[5], float32(5)) // Punching
-
 		monster.Update(dt)
 
 		assert.Equal(t, monsterPos, monster.Pos) // should not have moved
+		assert.Equal(t, 5, monster.animIndex)    // Punching
 		assert.Equal(t, player.MaxHealth-float32(monster.Strength), player.Health)
 		assert.Equal(t, true, monster.Punching) // the monster finishes punching
 	})

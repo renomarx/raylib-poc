@@ -61,11 +61,15 @@ func (m *MapPerlinNoise) Load(shader rl.Shader) {
 }
 
 func (m *MapPerlinNoise) CheckCollision(player *Player) bool {
-	// Check player collision (we simplify to 2D collision detection)
-	return m.checkCollision2D(pos2D(player.Pos), player.Radius)
+	// Check trees collision (we simplify to 2D collision detection)
+	if m.checkTreeCollision2D(pos2D(player.Pos), player.Radius) {
+		return true
+	}
+
+	return false
 }
 
-func (m *MapPerlinNoise) checkCollision2D(pos2d rl.Vector2, radius float32) bool {
+func (m *MapPerlinNoise) checkTreeCollision2D(pos2d rl.Vector2, radius float32) bool {
 	cellCoord := CellCoord{
 		X: int(pos2d.X),
 		Z: int(pos2d.Y),
@@ -84,7 +88,7 @@ func (m *MapPerlinNoise) checkCollision2D(pos2d rl.Vector2, radius float32) bool
 }
 
 func (m *MapPerlinNoise) IsClear(pos2d rl.Vector2) bool {
-	return !m.checkCollision2D(pos2d, 0.3) // arbitrary minimal radius
+	return !m.checkTreeCollision2D(pos2d, 0.3) // arbitrary minimal radius
 }
 
 func (m *MapPerlinNoise) GetHeight(pos2d rl.Vector2) float32 {

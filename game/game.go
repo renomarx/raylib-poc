@@ -1,6 +1,8 @@
 package game
 
 import (
+	"math/rand/v2"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game/assets"
 )
@@ -16,12 +18,19 @@ type Game struct {
 	player      *Player
 	monsters    []*Monster
 	Consumables Consumables
+
+	// Percentage of chance, every second, that a new monster appears in the world
+	chanceOfNewMonsterAppearing float32
+
+	randFloat64 func() float64
 }
 
 func NewGame() *Game {
 	return &Game{
-		Input:       &RawInput{},
-		Consumables: NewConsumables(),
+		randFloat64:                 rand.Float64,
+		Input:                       &RawInput{},
+		Consumables:                 NewConsumables(),
+		chanceOfNewMonsterAppearing: 15,
 	}
 }
 
@@ -121,6 +130,16 @@ func (g *Game) Update(dt float32) {
 		return
 	}
 	g.player.Update(dt)
+
+	// Monsters
+	r := g.randFloat64()
+	if float64(g.chanceOfNewMonsterAppearing*dt/60) > r { // We divide the chance by the number of fps to get the real chance per second
+		// generating new monster
+		monster := NewMonster(g.mmap.GetRandomValidPosition(), float32(rl.Deg2rad*90))
+		monster.Load()
+		g.addMonster(monster)
+	}
+
 	for _, monster := range g.monsters {
 		monster.Update(dt)
 	}

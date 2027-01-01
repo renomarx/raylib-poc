@@ -74,6 +74,7 @@ func drawMapPerlinNoise(m *game.MapPerlinNoise) {
 }
 
 func drawPlayer(player *game.Player) {
+	rl.UpdateModelAnimation(player.Model, player.GetCurrentAnim(), float32(player.GetAnimCurrentFrame()))
 	rl.DrawModel(player.Model, player.Pos, 0.2, rl.White)
 }
 
@@ -84,6 +85,9 @@ func drawMonsters(monsters []*game.Monster) {
 }
 
 func drawMonster(monster *game.Monster) {
+	// As the monster Model is shard in VRAM, we must call UpdateModelAnimations right before drawing,
+	// because using UpdateModelAnimations modifies the underlying vertex/bone data of the shared Model
+	rl.UpdateModelAnimation(monster.Model, monster.GetCurrentAnim(), float32(monster.GetAnimCurrentFrame()))
 	rl.DrawModel(monster.Model, monster.Pos, 0.2, rl.White) // Draw robot monster
 }
 

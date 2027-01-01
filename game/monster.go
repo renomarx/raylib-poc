@@ -2,6 +2,7 @@ package game
 
 import (
 	"math/rand/v2"
+	"uuid"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/renomarx/raylib-poc/game/assets"
@@ -9,6 +10,7 @@ import (
 
 type Monster struct {
 	// world-related
+	id              uuid.UUID
 	Pos             rl.Vector3
 	Rotation        float32
 	initialRotation float32
@@ -27,7 +29,6 @@ type Monster struct {
 
 	// 3d objects
 	Model            rl.Model
-	animator         Animator
 	anims            []rl.ModelAnimation
 	animIndex        int
 	animCurrentFrame int
@@ -35,12 +36,12 @@ type Monster struct {
 
 func NewMonster(pos rl.Vector3, rot float32) *Monster {
 	return &Monster{
+		id:              uuid.New(),
 		randFloat64:     rand.Float64,
 		Pos:             pos,
 		Rotation:        rot,
 		initialRotation: rot,
 		Radius:          0.3,
-		animator:        &RawAnimator{},
 		Strength:        20,
 		punchChance:     40, // 40% chances of punching every second when close to the player
 		visionRange:     10,
@@ -184,7 +185,19 @@ func (m *Monster) stopPunching(dt float32) {
 }
 
 func (m *Monster) PathClear(pos2d rl.Vector2) bool {
-	return m.game.GetMap().IsClear(pos2d)
+	// check collision with map obstacles
+	if !m.game.GetMap().IsClear(pos2d) {
+		return false
+	}
+	// check collision with other monsters
+	for _, monster := range m.game.monsters {
+		if m.id != monster.id && rl.CheckCollisionCircles(pos2d, m.Radius, pos2D(monster.Pos), monster.Radius) {
+			// Collision detected, path not clear
+			return false
+		}
+	}
+
+	return true
 }
 
 func (m *Monster) IsCloseEnoughToGoal(pos rl.Vector2, goal rl.Vector2) bool {
@@ -193,12 +206,19 @@ func (m *Monster) IsCloseEnoughToGoal(pos rl.Vector2, goal rl.Vector2) bool {
 
 func (m *Monster) updateAnimations(dt float32) {
 	// Animations
-	animPlaying := m.anims[m.animIndex]
+	animPlaying := m.GetCurrentAnim()
 	switch {
 	case m.Dead:
 		m.animCurrentFrame = min(m.animCurrentFrame+1, int(animPlaying.KeyframeCount)-1)
 	default:
 		m.animCurrentFrame = (m.animCurrentFrame + 1) % int(animPlaying.KeyframeCount)
 	}
-	m.animator.UpdateModelAnimation(m.Model, animPlaying, float32(m.animCurrentFrame))
+}
+
+func (m *Monster) GetCurrentAnim() rl.ModelAnimation {
+	return m.anims[m.animIndex]
+}
+
+func (m *Monster) GetAnimCurrentFrame() int {
+	return m.animCurrentFrame
 }

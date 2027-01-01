@@ -42,7 +42,7 @@ type Player struct {
 	Model   rl.Model
 	texture rl.Texture2D
 	// animations
-	animator         Animator
+	currentAnim      rl.ModelAnimation
 	animCurrentFrame int
 	runAnim          []rl.ModelAnimation
 	punchAnim        []rl.ModelAnimation
@@ -56,7 +56,6 @@ func NewPlayer(pos rl.Vector3) *Player {
 	return &Player{
 		Pos:        pos,
 		Radius:     0.3,
-		animator:   &RawAnimator{},
 		Health:     100,
 		MaxHealth:  100,
 		Stamina:    100,
@@ -340,14 +339,21 @@ func (p *Player) updateAnimations(dt float32) {
 		animPlaying = p.runAnim
 	}
 	// With kenney assets, animations run on index 1
-	currentAnim := animPlaying[1]
+	p.currentAnim = animPlaying[1]
 	switch {
 	case p.Dead:
-		p.animCurrentFrame = min(p.animCurrentFrame+1, int(currentAnim.KeyframeCount)-2) // plays the animation to the end, no repeat
+		p.animCurrentFrame = min(p.animCurrentFrame+1, int(p.currentAnim.KeyframeCount)-2) // plays the animation to the end, no repeat
 	case p.Grabbing:
-		p.animCurrentFrame = min(p.animCurrentFrame+1, int(currentAnim.KeyframeCount)-1) // plays the animation to the end, no repeat
+		p.animCurrentFrame = min(p.animCurrentFrame+1, int(p.currentAnim.KeyframeCount)-1) // plays the animation to the end, no repeat
 	default:
-		p.animCurrentFrame = (p.animCurrentFrame + 1) % int(currentAnim.KeyframeCount) // repeat
+		p.animCurrentFrame = (p.animCurrentFrame + 1) % int(p.currentAnim.KeyframeCount) // repeat
 	}
-	p.animator.UpdateModelAnimation(p.Model, currentAnim, float32(p.animCurrentFrame))
+}
+
+func (p *Player) GetCurrentAnim() rl.ModelAnimation {
+	return p.currentAnim
+}
+
+func (p *Player) GetAnimCurrentFrame() int {
+	return p.animCurrentFrame
 }

@@ -71,7 +71,7 @@ go run .
 - [x] Trees & co, with collisions
 - [x] Inventory & grabbing consumables
 - [X] Add unit tests: cover all player actions with unit tests
-- [ ] Multiple monsters with random aparitions
+- [x] Multiple monsters with random aparitions
 - [ ] Character progression
 - [ ] Save & load
 - [ ] Azerty keyboard and joystick handling

@@ -1,6 +1,6 @@
 module github.com/renomarx/raylib-poc
 
-go 1.26.4
+go 1.27.5
 
 require (
 	github.com/gen2brain/raylib-go/raygui v0.63.0
