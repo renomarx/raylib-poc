@@ -29,6 +29,10 @@ type Player struct {
 	Bag        *Inventory
 	BagIndex   int // cursor index in bag
 
+	// skills
+	Endurance *Skill
+	Strength  *Skill
+
 	// actions
 	Dead              bool
 	Running           bool
@@ -62,6 +66,8 @@ func NewPlayer(pos rl.Vector3) *Player {
 		MaxStamina: 100,
 		Bag:        NewInventory(10),
 		BagIndex:   0,
+		Endurance:  NewSkill(1),
+		Strength:   NewSkill(1),
 	}
 }
 
@@ -101,7 +107,7 @@ func (p *Player) updatePhysical(dt float32) {
 	p.jump(dt)
 	p.grab(dt)
 	p.consume(dt)
-	p.updateStamina(dt)
+	p.updateStaminaAndSkills(dt)
 }
 
 func (p *Player) move(dt float32) {
@@ -211,6 +217,7 @@ func (p *Player) punch(dt float32) {
 		return
 	}
 	if p.Stamina < 1 {
+		p.Punching = false
 		return
 	}
 	p.Punching = p.game.Input.IsKeyDown(KeyPunch)
@@ -221,6 +228,7 @@ func (p *Player) TakesDamage(dt float32, damages int) { // TODO: add damages and
 		return
 	}
 	p.Health -= float32(damages)
+	p.Strength.Raise(damages)
 	if p.Health <= 0 {
 		p.Health = 0
 		p.Dead = true
@@ -309,15 +317,19 @@ func (p *Player) consume(dt float32) {
 	}
 }
 
-func (p *Player) updateStamina(dt float32) {
+func (p *Player) updateStaminaAndSkills(dt float32) {
 	switch {
 	case p.Dead:
 	case p.Jumping: // must be before running in case of jumping and moving at the same time
-		p.Stamina = max(0, p.Stamina-0.2)
-	case p.Running:
-		p.Stamina = max(0, p.Stamina-0.1)
+		p.Stamina = max(0, p.Stamina-(0.2-p.Endurance.GetSkillRatio()*0.2))
+		p.Endurance.Raise(2)
 	case p.Punching:
-		p.Stamina = max(0, p.Stamina-0.4)
+		p.Stamina = max(0, p.Stamina-(0.4-p.Endurance.GetSkillRatio()*0.4))
+		p.Endurance.Raise(4)
+		p.Strength.Raise(4)
+	case p.Running:
+		p.Stamina = max(0, p.Stamina-(0.1-p.Endurance.GetSkillRatio()*0.1))
+		p.Endurance.Raise(1)
 	default:
 		p.Stamina = min(p.MaxStamina, p.Stamina+0.5)
 	}

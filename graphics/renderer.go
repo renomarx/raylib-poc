@@ -1,6 +1,7 @@
 package graphics
 
 import (
+	"fmt"
 	"image/color"
 	"log"
 	"math"
@@ -58,6 +59,7 @@ func drawGame(g *game.Game, camera *rl.Camera) {
 
 	drawPlayerHealthAndStamina(g.GetPlayer())
 	drawPlayerBag(g.GetPlayer())
+	drawPlayerSkills(g.GetPlayer())
 }
 
 func drawBasicMap(m *game.MapBasic) {
@@ -190,4 +192,41 @@ func drawPlayerBag(player *game.Player) {
 			offsetX = 0
 		}
 	}
+}
+
+func drawPlayerSkills(player *game.Player) {
+	screenHeight := rl.GetScreenHeight()
+	screenWitdh := rl.GetScreenWidth()
+
+	skillsWitdh := int32(150)
+	skillsHeight := int32(200)
+
+	posX := int32(screenWitdh) - 20 - skillsWitdh
+	posY := (int32(screenHeight) / 2)
+
+	transparentGray := rl.LightGray
+	transparentGray.A = 64
+	// Rectangles are drawn from left-top corner
+	rl.DrawRectangle(posX, posY, skillsWitdh, skillsHeight, transparentGray)
+
+	drawSkill(player.Endurance, "Endurance", rl.Purple, posX+20, posY+20)
+	drawSkill(player.Endurance, "Strength", rl.Purple, posX+20, posY+80)
+
+}
+
+func drawSkill(s *game.Skill, name string, cl color.RGBA, offsetX, offsetY int32) {
+	scale := float32(150 / game.SkillLevelMax)
+	skillMaxLevel := int32(float32(game.SkillLevelMax) * scale)
+	skillLevel := int32(float32(s.Level) * scale)
+	skillCurrentLevel := int32(float32(s.CurrentLevel) * scale)
+	// Rectangles are drawn from left-top corner
+	rl.DrawText(fmt.Sprintf(name+": %d", s.CurrentLevel), offsetX, offsetY, 16, cl)
+	offsetY += 25
+	maxLevelCl := cl
+	maxLevelCl.A = 64
+	rl.DrawRectangle(offsetX, offsetY, skillMaxLevel, 20, maxLevelCl)
+	levelCl := cl
+	levelCl.A = 128
+	rl.DrawRectangle(offsetX, offsetY, skillLevel, 20, levelCl)
+	rl.DrawRectangle(offsetX, offsetY, skillCurrentLevel, 20, cl)
 }

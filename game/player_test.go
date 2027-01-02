@@ -76,7 +76,7 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.Equal(t, true, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, false, player.Jumping)
-		assert.EqualFloat(t, 49.9, player.Stamina)
+		assert.EqualFloat(t, 49.901, player.Stamina)
 	})
 
 	t.Run("going_forward_on_different_ground_level", func(t *testing.T) {
@@ -221,7 +221,7 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.Equal(t, false, player.Running)
 		assert.Equal(t, true, player.Punching)
 		assert.Equal(t, false, player.Jumping)
-		assert.EqualFloat(t, 99.6, player.Stamina)
+		assert.EqualFloat(t, 99.604, player.Stamina)
 	})
 
 	t.Run("jump", func(t *testing.T) {
@@ -249,7 +249,7 @@ func TestPlayerUpdate(t *testing.T) {
 		assert.Equal(t, false, player.Running)
 		assert.Equal(t, false, player.Punching)
 		assert.Equal(t, true, player.Jumping)
-		assert.EqualFloat(t, 99.8, player.Stamina)
+		assert.EqualFloat(t, 99.802, player.Stamina)
 	})
 
 	t.Run("jump_loop", func(t *testing.T) {
@@ -294,7 +294,7 @@ func TestPlayerUpdate(t *testing.T) {
 			assert.Equal(t, false, player.Punching)
 			assert.Equal(t, i < len(jumpDeltas)-1, player.Jumping) // Last update should set Jumping to false
 		}
-		assert.EqualFloat(t, 98.9, player.Stamina)
+		assert.EqualFloat(t, 98.916016, player.Stamina)
 	})
 
 	t.Run("jump_loop_forward_with_height_difference", func(t *testing.T) {
@@ -352,7 +352,7 @@ func TestPlayerUpdate(t *testing.T) {
 			assert.Equal(t, true, player.Running)
 			assert.Equal(t, i < len(jumpDeltas)-1, player.Jumping) // Last update should set Jumping to false
 		}
-		assert.EqualFloat(t, 98.3, player.Stamina)
+		assert.EqualFloat(t, 98.31702, player.Stamina)
 	})
 
 	t.Run("collision_with_map_obstacles", func(t *testing.T) {
